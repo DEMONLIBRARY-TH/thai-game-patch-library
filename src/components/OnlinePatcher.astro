@@ -2,11 +2,12 @@
 import type { WebPatcherConfig } from '../data/types';
 
 interface Props {
+  slug: string;
   gameTitle: string;
   config?: WebPatcherConfig;
 }
 
-const { gameTitle, config } = Astro.props;
+const { slug, gameTitle, config } = Astro.props;
 
 const isConfigReady = Boolean(
   config &&
@@ -31,10 +32,15 @@ function formatBytes(bytes: number): string {
       <h2 class="section-title" id="online-patcher-heading">แพตช์ภาษาไทยออนไลน์</h2>
     </div>
     {isConfigReady && config ? (
-      <span class="badge badge-ready">
-        <span class="badge-dot" aria-hidden="true"></span>
-        BPS v{config.patchVersion} พร้อมใช้งานในเบราว์เซอร์
-      </span>
+      <div class="patcher-header-badges">
+        <span class="badge badge-copper" id="patch-stats-badge" data-slug={slug}>
+          แพตช์สำเร็จแล้ว: <strong id="patch-stats-count" class="mono">...</strong> ครั้ง
+        </span>
+        <span class="badge badge-ready">
+          <span class="badge-dot" aria-hidden="true"></span>
+          BPS v{config.patchVersion} พร้อมใช้งานในเบราว์เซอร์
+        </span>
+      </div>
     ) : (
       <span class="badge badge-pending">ยังไม่พร้อมใช้งาน</span>
     )}
@@ -252,6 +258,44 @@ function formatBytes(bytes: number): string {
     const completeCrc = document.getElementById('complete-crc-summary');
     const downloadBinLink = document.getElementById('download-bin-link') as HTMLAnchorElement | null;
     const downloadCueLink = document.getElementById('download-cue-link') as HTMLAnchorElement | null;
+    const statsBadge = document.getElementById('patch-stats-badge');
+    const statsCountEl = document.getElementById('patch-stats-count');
+    const gameSlug = statsBadge?.dataset.slug ?? 'real-robot-battle-line';
+
+    async function loadPatchCount() {
+      if (!statsCountEl) return;
+      try {
+        const res = await fetch(`/api/patch-stats?slug=${encodeURIComponent(gameSlug)}`);
+        if (!res.ok) {
+          statsCountEl.textContent = '0';
+          return;
+        }
+        const data = (await res.json()) as { count?: number };
+        statsCountEl.textContent = (typeof data.count === 'number' ? data.count : 0).toLocaleString('en-US');
+      } catch {
+        statsCountEl.textContent = '0';
+      }
+    }
+
+    async function incrementPatchCount() {
+      try {
+        const res = await fetch('/api/patch-stats', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: gameSlug }),
+        });
+        if (res.ok && statsCountEl) {
+          const data = (await res.json()) as { count?: number };
+          if (typeof data.count === 'number') {
+            statsCountEl.textContent = data.count.toLocaleString('en-US');
+          }
+        }
+      } catch {
+        // Non-blocking stat update
+      }
+    }
+
+    loadPatchCount();
 
     const browserSupported =
       typeof Worker !== 'undefined' &&
@@ -437,6 +481,7 @@ function formatBytes(bytes: number): string {
           if (completeBox) {
             completeBox.hidden = false;
           }
+          incrementPatchCount();
           return;
         }
 
@@ -532,6 +577,13 @@ function formatBytes(bytes: number): string {
 </script>
 
 <style>
+  .patcher-header-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
   .patcher-card {
     padding: 1.5rem;
     display: flex;
@@ -540,7 +592,14 @@ function formatBytes(bytes: number): string {
   }
 
   @media (min-width: 768px) {
-    .patcher-card {
+    .patcher-header-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .patcher-card {
       padding: 1.85rem;
     }
   }

@@ -26,6 +26,7 @@ Thumbs.db
 
 # Keep local public/patches out of Cloudflare Pages dist/ (>25 MiB limit)
 public/patches/
+public/images/games/Real robot battle line ตัวอย่าง/
 
 # Allow verified BPS patch assets in patch-assets/ (hosted free via GitHub raw, <100 MiB limit)
 *.ips

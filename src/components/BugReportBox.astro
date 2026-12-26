@@ -1,0 +1,198 @@
+---
+interface Props {
+  slug: string;
+  gameTitle: string;
+}
+
+const { slug, gameTitle } = Astro.props;
+---
+
+<section class="detail-card panel bug-report-card" id="bug-report">
+  <div class="bug-head">
+    <div>
+      <h2>แจ้งบัค / ปัญหาการแปล</h2>
+      <p class="bug-sub">
+        ส่งข้อความถึงผู้ดูแลหอสมุดโดยตรง ข้อความทั้งหมดจะถูกเก็บเป็นส่วนตัวและ<strong>ไม่แสดงต่อสาธารณะ</strong>
+      </p>
+    </div>
+    <span class="badge badge-wip">🔒 ส่วนตัว (ผู้ดูแลเห็นคนเดียว)</span>
+  </div>
+
+  <form id="bug-report-form" class="bug-form" data-slug={slug} data-title={gameTitle}>
+    <!-- Honeypot anti-spam -->
+    <input type="text" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+
+    <div class="bug-row">
+      <div class="bug-field">
+        <label for="bug-category" class="bug-label">ประเภทปัญหา</label>
+        <select id="bug-category" name="category" class="select">
+          <option value="คำผิด / สำนวนการแปล">คำผิด / สำนวนการแปล</option>
+          <option value="ฟอนต์ / สระลอย / ข้อความล้นกรอบ">ฟอนต์ / สระลอย / ข้อความล้นกรอบ</option>
+          <option value="เกมค้าง / บัคในเกม">เกมค้าง / บัคในเกม</option>
+          <option value="ปัญหาการแพตช์ / ไฟล์เกม">ปัญหาการแพตช์ / ไฟล์เกม</option>
+          <option value="อื่นๆ">อื่นๆ</option>
+        </select>
+      </div>
+
+      <div class="bug-field">
+        <label for="bug-contact" class="bug-label">ช่องทางติดต่อกลับ (ไม่บังคับ)</label>
+        <input
+          id="bug-contact"
+          name="contact"
+          type="text"
+          maxlength="120"
+          class="input"
+          placeholder="เช่น ชื่อเฟสบุ๊ค / อีเมล (ไม่ใส่ก็ได้)"
+        />
+      </div>
+    </div>
+
+    <div class="bug-field">
+      <label for="bug-message" class="bug-label">รายละเอียดบัคที่พบ *</label>
+      <textarea
+        id="bug-message"
+        name="message"
+        rows="4"
+        required
+        minlength="4"
+        maxlength="2000"
+        class="input bug-textarea"
+        placeholder="ระบุฉากที่พบปัญหา ชื่อตัวละคร/ด่าน หรือข้อความที่ผิดพลาด..."
+      ></textarea>
+    </div>
+
+    <div class="bug-actions">
+      <button type="submit" id="bug-submit-btn" class="btn btn-primary">
+        ส่งข้อความแจ้งบัค
+      </button>
+      <span id="bug-status-msg" class="bug-status" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+</section>
+
+<script>
+  const form = document.getElementById('bug-report-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('bug-submit-btn') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('bug-status-msg');
+
+  if (form && submitBtn && statusEl) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (submitBtn.disabled) return;
+
+      const formData = new FormData(form);
+      const payload = {
+        slug: form.dataset.slug ?? '',
+        gameTitle: form.dataset.title ?? '',
+        category: String(formData.get('category') ?? ''),
+        contact: String(formData.get('contact') ?? ''),
+        message: String(formData.get('message') ?? ''),
+        website: String(formData.get('website') ?? ''),
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังส่ง...';
+      statusEl.className = 'bug-status';
+      statusEl.textContent = '';
+
+      try {
+        const res = await fetch('/api/bug-report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+
+        if (res.ok && data.ok) {
+          form.reset();
+          statusEl.className = 'bug-status bug-status-ok';
+          statusEl.textContent = '✓ ส่งรายงานบัคถึงผู้ดูแลเรียบร้อยแล้ว ขอบคุณที่ช่วยแจ้งครับ!';
+        } else {
+          statusEl.className = 'bug-status bug-status-err';
+          statusEl.textContent = data.error || 'ไม่สามารถส่งรายงานได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง';
+        }
+      } catch {
+        statusEl.className = 'bug-status bug-status-err';
+        statusEl.textContent = 'เชื่อมต่อระบบรับแจ้งบัคไม่สำเร็จ (รองรับบนเว็บไซต์ออนไลน์ Cloudflare Pages)';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'ส่งข้อความแจ้งบัค';
+      }
+    });
+  }
+</script>
+
+<style>
+  .bug-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .bug-head h2 {
+    margin: 0 0 0.25rem;
+  }
+
+  .bug-sub {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .bug-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .bug-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  @media (min-width: 640px) {
+    .bug-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .bug-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .bug-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .bug-textarea {
+    resize: vertical;
+    min-height: 96px;
+  }
+
+  .bug-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .bug-status {
+    font-size: 0.88rem;
+  }
+
+  .bug-status-ok {
+    color: var(--status-ready-text);
+  }
+
+  .bug-status-err {
+    color: var(--status-warn-text);
+  }
+</style>

@@ -149,9 +149,9 @@ export const STATUS_META: Record<
     badgeClass: 'badge-ready',
   },
   playable_pending_patch: {
-    label: 'เล่นได้แล้ว / กำลังตรวจสอบขั้นสุดท้าย',
-    shortLabel: 'กำลังตรวจสอบขั้นสุดท้าย',
-    badgeClass: 'badge-pending',
+    label: 'เล่นได้แล้ว / รอเจอบัค',
+    shortLabel: 'เล่นได้แล้ว / รอเจอบัค',
+    badgeClass: 'badge-ready',
   },
   beta: {
     label: 'เวอร์ชันทดสอบ (Beta)',

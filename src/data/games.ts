@@ -44,7 +44,24 @@ export const GAMES: GameEntry[] = [
       },
     ],
     coverImage: '/images/games/Real_Robot_Battle_Line_Box.webp',
-    screenshots: [],
+    screenshots: [
+      {
+        src: '/images/games/real-robot-battle-line/screen-01.png',
+        caption: 'ตัวอย่างภาษาไทยในเกม #1',
+      },
+      {
+        src: '/images/games/real-robot-battle-line/screen-02.png',
+        caption: 'ตัวอย่างภาษาไทยในเกม #2',
+      },
+      {
+        src: '/images/games/real-robot-battle-line/screen-03.png',
+        caption: 'ตัวอย่างภาษาไทยในเกม #3',
+      },
+      {
+        src: '/images/games/real-robot-battle-line/screen-04.png',
+        caption: 'ตัวอย่างภาษาไทยในเกม #4',
+      },
+    ],
     patchFiles: [],
     webPatcher: {
       enabled: true,
