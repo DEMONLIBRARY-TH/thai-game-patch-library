@@ -1,13 +1,28 @@
-interface Env {
-  LIBRARY_DATA?: {
-    put(key: string, value: string): Promise<void>;
-  };
+interface KvNamespace {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string): Promise<void>;
 }
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'no-store',
 };
+
+function getKv(env: Record<string, unknown> | undefined): KvNamespace | null {
+  if (!env) return null;
+  const direct = env.LIBRARY_DATA as Partial<KvNamespace> | undefined;
+  if (direct && typeof direct.get === 'function' && typeof direct.put === 'function') {
+    return direct as KvNamespace;
+  }
+  for (const [k, v] of Object.entries(env)) {
+    if (k === 'ASSETS' || !v || typeof v !== 'object') continue;
+    const candidate = v as Partial<KvNamespace>;
+    if (typeof candidate.get === 'function' && typeof candidate.put === 'function') {
+      return candidate as KvNamespace;
+    }
+  }
+  return null;
+}
 
 interface BugReportPayload {
   slug?: string;
@@ -18,7 +33,7 @@ interface BugReportPayload {
   website?: string; // Honeypot field for bots
 }
 
-export async function onRequestPost(context: { request: Request; env: Env }) {
+export async function onRequestPost(context: { request: Request; env: Record<string, unknown> }) {
   try {
     const body = (await context.request.json().catch(() => null)) as BugReportPayload | null;
     if (!body) {
@@ -44,7 +59,8 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
       );
     }
 
-    if (!context.env.LIBRARY_DATA) {
+    const kv = getKv(context.env);
+    if (!kv) {
       return new Response(
         JSON.stringify({
           ok: false,
@@ -70,7 +86,7 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
       submittedAt: now.toISOString(),
     };
 
-    await context.env.LIBRARY_DATA.put(key, JSON.stringify(record, null, 2));
+    await kv.put(key, JSON.stringify(record, null, 2));
 
     return new Response(JSON.stringify({ ok: true, id }), {
       status: 200,
