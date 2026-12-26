@@ -2,6 +2,20 @@ import type { UpdateEntry } from './types';
 
 export const UPDATES: UpdateEntry[] = [
   {
+    id: 'upd-2026-12-26-rrbl-v1-1',
+    date: '2026-12-26',
+    category: 'patch_update',
+    title: 'อัปเดตแพตช์ภาษาไทย Real Robot Battle Line เวอร์ชัน 1.1',
+    summary:
+      'อัปเดตไฟล์แพตช์ภาษาไทยสำหรับ Real Robot Battle Line บนระบบแพตช์ออนไลน์เป็นเวอร์ชัน 1.1 พร้อมใช้งานทันทีผ่านเบราว์เซอร์',
+    details: [
+      'รองรับไฟล์ต้นฉบับภาษาญี่ปุ่นชุดเดิม (Source CRC32: 62136F9C)',
+      'อัปเดตแพตช์เป็น v1.1 และยืนยันความถูกต้องของ Target CRC32 แล้ว',
+    ],
+    relatedGameSlug: 'real-robot-battle-line',
+    relatedGameTitle: 'Real Robot Battle Line',
+  },
+  {
     id: 'upd-2026-12-26-rrbl-status',
     date: '2026-12-26',
     category: 'new_translation',
