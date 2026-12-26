@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import { GAMES, getAllPlatforms } from '../../data/games';
+import { STATUS_META } from '../../data/types';
+
+const platforms = getAllPlatforms();
+const sortedGames = [...GAMES].sort((a, b) => b.lastUpdated.localeCompare(a.lastUpdated));
+const statusEntries = Object.entries(STATUS_META);
+---
+
+<BaseLayout
+  title="คลังเกมแปล"
+  description="ค้นหาและกรองรายชื่อเกมแปลภาษาไทยทั้งหมดในหอสมุด Thai Game Patch Library ตามชื่อเกม แพลตฟอร์ม และสถานะการแปล"
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">COMPLETE ARCHIVE</div>
+          <h1 class="section-title">คลังเกมแปลภาษาไทย</h1>
+          <p class="section-subtitle">
+            ค้นหาเกมตามชื่อ กรองตามเครื่องเล่นเกมหรือสถานะการแปล และเรียงลำดับตามความต้องการ
+          </p>
+        </div>
+        <span class="badge badge-copper" id="results-count">
+          แสดง {sortedGames.length} จาก {sortedGames.length} รายการ
+        </span>
+      </div>
+
+      <!-- FILTER TOOLBAR -->
+      <div class="filter-bar panel" role="region" aria-label="เครื่องมือค้นหาและกรองคลังเกม">
+        <div class="filter-field filter-search">
+          <label for="library-search" class="filter-label">ค้นหาชื่อเกม</label>
+          <input
+            id="library-search"
+            type="search"
+            class="input"
+            placeholder="พิมพ์ชื่อเกมภาษาอังกฤษหรือญี่ปุ่น..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="filter-field">
+          <label for="library-platform" class="filter-label">เครื่องเล่น / แพลตฟอร์ม</label>
+          <select id="library-platform" class="select">
+            <option value="all">ทุกแพลตฟอร์ม</option>
+            {platforms.map((platform) => (
+              <option value={platform}>{platform}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="library-status" class="filter-label">สถานะการแปล</label>
+          <select id="library-status" class="select">
+            <option value="all">ทุกสถานะ</option>
+            {statusEntries.map(([key, meta]) => (
+              <option value={key}>{meta.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="library-sort" class="filter-label">เรียงลำดับ</label>
+          <select id="library-sort" class="select">
+            <option value="updated-desc">อัปเดตล่าสุด</option>
+            <option value="alpha-asc">ตัวอักษร A → Z</option>
+            <option value="alpha-desc">ตัวอักษร Z → A</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button type="button" id="library-reset" class="btn btn-secondary filter-reset-btn">
+            ล้างตัวกรอง
+          </button>
+        </div>
+      </div>
+
+      <!-- CATALOG GRID -->
+      <div class="grid-games" id="library-grid">
+        {sortedGames.map((game) => (
+          <GameCard game={game} />
+        ))}
+      </div>
+
+      <!-- EMPTY SEARCH STATE -->
+      <div class="empty-state panel" id="library-empty" hidden>
+        <div class="empty-ornament" aria-hidden="true">◆</div>
+        <h2>ไม่พบเกมที่ตรงกับเงื่อนไขการค้นหา</h2>
+        <p class="text-muted">
+          ลองเปลี่ยนคำค้นหา หรือล้างตัวกรองแพลตฟอร์มและสถานะเพื่อแสดงรายการทั้งหมดในหอสมุด
+        </p>
+        <button type="button" id="empty-reset-btn" class="btn btn-primary">
+          แสดงเกมทั้งหมดในคลัง
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const searchInput = document.getElementById('library-search') as HTMLInputElement | null;
+    const platformSelect = document.getElementById('library-platform') as HTMLSelectElement | null;
+    const statusSelect = document.getElementById('library-status') as HTMLSelectElement | null;
+    const sortSelect = document.getElementById('library-sort') as HTMLSelectElement | null;
+    const resetBtn = document.getElementById('library-reset') as HTMLButtonElement | null;
+    const emptyResetBtn = document.getElementById('empty-reset-btn') as HTMLButtonElement | null;
+    const grid = document.getElementById('library-grid');
+    const emptyState = document.getElementById('library-empty');
+    const resultsCount = document.getElementById('results-count');
+
+    if (searchInput && platformSelect && statusSelect && sortSelect && grid && emptyState && resultsCount) {
+      const cards = Array.from(grid.querySelectorAll<HTMLElement>('.game-card'));
+      const totalCount = cards.length;
+
+      // Read initial query parameters (?q=...&platform=...&status=...)
+      const params = new URLSearchParams(window.location.search);
+      const initialQuery = params.get('q');
+      const initialPlatform = params.get('platform');
+      const initialStatus = params.get('status');
+
+      if (initialQuery) searchInput.value = initialQuery;
+      if (initialPlatform) {
+        const hasOption = Array.from(platformSelect.options).some((opt) => opt.value === initialPlatform);
+        if (hasOption) platformSelect.value = initialPlatform;
+      }
+      if (initialStatus) {
+        const hasStatus = Array.from(statusSelect.options).some((opt) => opt.value === initialStatus);
+        if (hasStatus) statusSelect.value = initialStatus;
+      }
+
+      const applyFilters = () => {
+        const query = searchInput.value.trim().toLowerCase();
+        const platform = platformSelect.value;
+        const status = statusSelect.value;
+        const sort = sortSelect.value;
+
+        const matched: HTMLElement[] = [];
+
+        for (const card of cards) {
+          const title = card.dataset.title ?? '';
+          const origTitle = card.dataset.originalTitle ?? '';
+          const cardPlatform = card.dataset.platform ?? '';
+          const cardStatus = card.dataset.status ?? '';
+
+          const matchesQuery =
+            query === '' || title.includes(query) || origTitle.includes(query);
+          const matchesPlatform = platform === 'all' || cardPlatform === platform;
+          const matchesStatus = status === 'all' || cardStatus === status;
+
+          if (matchesQuery && matchesPlatform && matchesStatus) {
+            card.hidden = false;
+            matched.push(card);
+          } else {
+            card.hidden = true;
+          }
+        }
+
+        // Sort visible cards
+        matched.sort((a, b) => {
+          const titleA = a.dataset.title ?? '';
+          const titleB = b.dataset.title ?? '';
+          const dateA = a.dataset.updated ?? '';
+          const dateB = b.dataset.updated ?? '';
+
+          if (sort === 'alpha-asc') return titleA.localeCompare(titleB, 'en');
+          if (sort === 'alpha-desc') return titleB.localeCompare(titleA, 'en');
+          return dateB.localeCompare(dateA);
+        });
+
+        for (const card of matched) {
+          grid.appendChild(card);
+        }
+
+        resultsCount.textContent = `แสดง ${matched.length} จาก ${totalCount} รายการ`;
+        emptyState.hidden = matched.length > 0;
+        grid.hidden = matched.length === 0;
+      };
+
+      const resetAll = () => {
+        searchInput.value = '';
+        platformSelect.value = 'all';
+        statusSelect.value = 'all';
+        sortSelect.value = 'updated-desc';
+        window.history.replaceState({}, '', window.location.pathname);
+        applyFilters();
+      };
+
+      searchInput.addEventListener('input', applyFilters);
+      platformSelect.addEventListener('change', applyFilters);
+      statusSelect.addEventListener('change', applyFilters);
+      sortSelect.addEventListener('change', applyFilters);
+      resetBtn?.addEventListener('click', resetAll);
+      emptyResetBtn?.addEventListener('click', resetAll);
+
+      applyFilters();
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .filter-bar {
+    padding: 1.2rem;
+    margin-bottom: 1.85rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: end;
+  }
+
+  @media (min-width: 720px) {
+    .filter-bar {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filter-search {
+      grid-column: span 2;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .filter-bar {
+      grid-template-columns: 1.7fr 1fr 1.1fr 0.9fr auto;
+    }
+
+    .filter-search {
+      grid-column: span 1;
+    }
+  }
+
+  .filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .filter-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .filter-reset-btn {
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3.25rem 1.5rem;
+    max-width: 560px;
+    margin: 2rem auto;
+  }
+
+  .empty-ornament {
+    font-size: 1.5rem;
+    color: var(--accent-copper);
+    margin-bottom: 0.75rem;
+  }
+
+  .empty-state p {
+    margin-bottom: 1.35rem;
+  }
+</style>

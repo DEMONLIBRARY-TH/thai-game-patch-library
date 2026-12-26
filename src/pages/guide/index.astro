@@ -1,0 +1,261 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="คู่มือติดตั้งแพตช์"
+  description="คู่มือขั้นตอนการติดตั้งแพตช์ภาษาไทยสำหรับเกมคลาสสิก รวมถึงคำแนะนำเฉพาะสำหรับไฟล์แพตช์ BPS และการตรวจสอบ Checksum"
+>
+  <section class="section">
+    <div class="container guide-container">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">PATCHING HANDBOOK</div>
+          <h1 class="section-title">คู่มือการติดตั้งแพตช์ภาษาไทย</h1>
+          <p class="section-subtitle">
+            ขั้นตอนมาตรฐานในการนำไฟล์แพตช์ไปประยุกต์ใช้กับไฟล์เกมต้นฉบับอย่างถูกต้องและปลอดภัย
+          </p>
+        </div>
+      </div>
+
+      <div class="callout callout-warn" style="margin-bottom: 2rem;">
+        <div class="callout-title">ข้อกำหนดสำคัญก่อนเริ่มต้น</div>
+        <p class="text-muted">
+          หอสมุด Thai Game Patch Library แจกจ่าย<strong>เฉพาะไฟล์แพตช์ภาษาไทยเท่านั้น</strong>
+          คุณต้องเตรียมไฟล์เกมต้นฉบับจากการสำรองข้อมูลของแผ่นเกมหรือตลับเกมที่คุณเป็นเจ้าของอย่างถูกกฎหมาย
+          เว็บไซต์นี้ไม่ให้บริการและไม่แนะนำแหล่งดาวน์โหลดไฟล์ ROM หรือ ISO ที่มีลิขสิทธิ์
+        </p>
+      </div>
+
+      <!-- 8-STEP GENERAL PROCESS -->
+      <section class="guide-block panel">
+        <h2>ขั้นตอนทั่วไปในการติดตั้งแพตช์ (8 ขั้นตอน)</h2>
+        <ol class="guide-steps">
+          <li>
+            <strong>เตรียมไฟล์เกมต้นฉบับที่ครอบครองอย่างถูกกฎหมาย</strong>
+            <p>สำรองไฟล์อิมเมจ (เช่น BIN/CUE, ISO หรือ ROM) จากสื่อบันทึกเกมต้นฉบับของคุณเอง และควรเก็บสำเนาไฟล์ต้นฉบับไว้แยกต่างหากเสมอ</p>
+          </li>
+          <li>
+            <strong>ตรวจสอบว่ารุ่นของเกมต้นฉบับตรงกับข้อกำหนดของแพตช์</strong>
+            <p>ตรวจสอบโซนเกม (เช่น Japan NTSC-J), รหัสแผ่น/ตลับ และค่า Checksum (CRC32, MD5, SHA-1 หรือ SHA-256) ให้ตรงกับที่ระบุในหน้าข้อมูลเกมนั้นๆ</p>
+          </li>
+          <li>
+            <strong>ดาวน์โหลดไฟล์แพตช์</strong>
+            <p>ดาวน์โหลดไฟล์แพตช์จากหน้าข้อมูลเกมในหอสมุดนี้ (โฮสต์ผ่าน GitHub Releases) หากเป็นไฟล์ ZIP ให้แตกไฟล์ออกก่อน</p>
+          </li>
+          <li>
+            <strong>เปิดโปรแกรมติดตั้งแพตช์ที่รองรับรูปแบบไฟล์นั้น</strong>
+            <p>เลือกใช้โปรแกรมที่ตรงกับนามสกุลแพตช์ เช่น Flips หรือ Rom Patcher JS สำหรับไฟล์ <code>.bps</code> / <code>.ips</code>, PPF-O-Matic สำหรับ <code>.ppf</code> หรือเครื่องมือสำหรับ <code>.ups</code></p>
+          </li>
+          <li>
+            <strong>เลือกไฟล์เกมต้นฉบับ</strong>
+            <p>ระบุตำแหน่งไฟล์อิมเมจหรือ ROM ต้นฉบับที่ผ่านการตรวจสอบแล้วลงในช่องไฟล์ต้นทาง (Original / Source File)</p>
+          </li>
+          <li>
+            <strong>เลือกไฟล์แพตช์ภาษาไทย</strong>
+            <p>ระบุตำแหน่งไฟล์แพตช์ที่ดาวน์โหลดมา (เช่น <code>.bps</code> หรือ <code>.ppf</code>) ลงในช่องไฟล์แพตช์ (Patch File)</p>
+          </li>
+          <li>
+            <strong>ดำเนินการติดตั้งแพตช์ (Apply Patch)</strong>
+            <p>กดเริ่มการแพตช์และบันทึกผลลัพธ์เป็นไฟล์ใหม่ แนะนำให้ตั้งชื่อไฟล์ผลลัพธ์แยกจากไฟล์ต้นฉบับเพื่อไม่ให้เขียนทับ</p>
+          </li>
+          <li>
+            <strong>ตรวจสอบไฟล์ผลลัพธ์และทดลองเล่น</strong>
+            <p>นำไฟล์ที่แพตช์เสร็จสมบูรณ์แล้วไปเปิดเล่นผ่านอีมูเลเตอร์หรือเครื่องเล่นเกมที่รองรับ หากมีไฟล์ <code>.cue</code> สำหรับเกมซีดี อย่าลืมตรวจสอบชื่อไฟล์ภายในให้ตรงกัน</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- DEDICATED BPS GUIDE -->
+      <section class="guide-block panel-ornate" id="bps-guide">
+        <div class="section-eyebrow">DEDICATED FORMAT GUIDE</div>
+        <h2>คู่มือเฉพาะสำหรับการติดตั้งแพตช์แบบ BPS (Beat Patch System)</h2>
+        <p class="text-muted">
+          <strong>BPS (<code>.bps</code>)</strong> เป็นรูปแบบไฟล์แพตช์สมัยใหม่ที่นิยมใช้กันอย่างแพร่หลายในวงการแฟนแปล
+          จุดเด่นสำคัญคือไฟล์ <code>.bps</code> จะมีระบบตรวจสอบค่า Checksum ของไฟล์ต้นฉบับในตัวโดยอัตโนมัติ
+          ช่วยป้องกันการแพตช์ผิดเวอร์ชันหรือไฟล์เสียหายได้อย่างแม่นยำ
+        </p>
+
+        <div class="bps-grid">
+          <div class="bps-box">
+            <h3>วิธีที่ 1: ใช้โปรแกรม Flips (Floating IPS) บนคอมพิวเตอร์</h3>
+            <ol class="compact-steps">
+              <li>เปิดโปรแกรม <strong>Flips (Floating IPS)</strong> บน Windows หรือ Linux</li>
+              <li>กดปุ่ม <strong>Apply Patch</strong></li>
+              <li>เลือกไฟล์แพตช์นามสกุล <code>.bps</code> ที่ต้องการ</li>
+              <li>เลือกไฟล์เกมต้นฉบับที่ต้องการแพตช์</li>
+              <li>ตั้งชื่อและเลือกตำแหน่งสำหรับบันทึกไฟล์เกมที่แปลภาษาไทยแล้ว</li>
+              <li>หากไฟล์ต้นฉบับถูกต้อง โปรแกรมจะแสดงข้อความ <em>"The patch was applied successfully!"</em></li>
+            </ol>
+          </div>
+
+          <div class="bps-box">
+            <h3>วิธีที่ 2: ใช้ตัวแพตช์บนเบราว์เซอร์ (เช่น Rom Patcher JS)</h3>
+            <ol class="compact-steps">
+              <li>เปิดเครื่องมือแพตช์ที่รองรับ BPS ซึ่งทำงานภายในเบราว์เซอร์ของคุณโดยไม่อัปโหลดไฟล์ออกไปยังเซิร์ฟเวอร์</li>
+              <li>เลือกไฟล์เกมต้นฉบับในช่อง <strong>ROM file</strong></li>
+              <li>เลือกไฟล์ <code>.bps</code> ในช่อง <strong>Patch file</strong></li>
+              <li>ตรวจสอบว่าสถานะ Checksum แสดงผลตรงกัน (เครื่องหมายถูก)</li>
+              <li>กด <strong>Apply patch</strong> เพื่อบันทึกไฟล์ที่แพตช์แล้วลงเครื่อง</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="callout callout-lavender" style="margin-top: 1.25rem;">
+          <div class="callout-title">กรณีเกิดข้อผิดพลาด "Source checksum mismatch"</div>
+          <p class="text-muted">
+            หากโปรแกรมแจ้งว่า Checksum ไม่ตรงกัน หมายความว่าไฟล์เกมต้นฉบับที่คุณใช้เป็นคนละโซน คนละรุ่น (Revision)
+            หรือรูปแบบไฟล์ไม่ตรงกับที่แพตช์กำหนด (เช่น มีหรือไม่มี Header หรือใช้ไฟล์ที่ถูกบีบอัด/แปลงรูปแบบแล้ว)
+            ให้กลับไปตรวจสอบข้อกำหนดและค่า Checksum ในหน้าข้อมูลเกมนั้นอีกครั้ง
+          </p>
+        </div>
+      </section>
+
+      <!-- OTHER FORMATS & CHECKSUM VERIFICATION -->
+      <div class="grid-2">
+        <section class="guide-block panel">
+          <h2>รูปแบบแพตช์อื่นๆ ที่อาจพบในคลัง</h2>
+          <dl class="format-list">
+            <div>
+              <dt class="mono">PPF (.ppf)</dt>
+              <dd>นิยมใช้กับเกมยุคแผ่นซีดี เช่น PlayStation 1 สามารถใช้โปรแกรม PPF-O-Matic ในการติดตั้ง</dd>
+            </div>
+            <div>
+              <dt class="mono">IPS (.ips)</dt>
+              <dd>รูปแบบดั้งเดิมสำหรับเกมตลับขนาดไม่เกิน 16 MB รองรับในโปรแกรม Flips และ Lunar IPS (ไม่มีระบบตรวจ Checksum ในตัว ควรตรวจเองก่อนแพตช์)</dd>
+            </div>
+            <div>
+              <dt class="mono">UPS (.ups)</dt>
+              <dd>รองรับไฟล์ขนาดใหญ่และมีระบบตรวจสอบ Checksum ใช้ร่วมกับโปรแกรม tsukuyomi หรือ NUPS</dd>
+            </div>
+            <div>
+              <dt class="mono">ZIP (.zip)</dt>
+              <dd>ไฟล์บีบอัดที่บรรจุไฟล์แพตช์พร้อมเอกสาร README หรือคำแนะนำเพิ่มเติม ต้องแตกไฟล์ก่อนใช้งาน</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="guide-block panel">
+          <h2>วิธีตรวจค่า Checksum บน Windows</h2>
+          <p class="text-muted" style="font-size: 0.92rem;">
+            คุณสามารถตรวจสอบค่า <code>SHA-256</code>, <code>SHA-1</code> หรือ <code>MD5</code> ของไฟล์เกมต้นฉบับได้ทันทีบน Windows
+            โดยไม่ต้องติดตั้งโปรแกรมเสริม ผ่าน PowerShell:
+          </p>
+          <pre class="code-block"><code>Get-FileHash -Path "ชื่อไฟล์เกมของคุณ.bin" -Algorithm SHA256
+Get-FileHash -Path "ชื่อไฟล์เกมของคุณ.bin" -Algorithm MD5</code></pre>
+          <p class="text-muted" style="font-size: 0.9rem; margin-top: 0.85rem;">
+            หรือหากติดตั้งโปรแกรม <strong>7-Zip</strong> ไว้แล้ว สามารถคลิกขวาที่ไฟล์ เลือก <em>CRC SHA</em>
+            เพื่อดูค่า CRC32, SHA-1 และ SHA-256 ได้อย่างรวดเร็ว
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .guide-container {
+    max-width: 960px;
+  }
+
+  .guide-block {
+    padding: 1.65rem 1.75rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .guide-steps {
+    margin: 0;
+    padding-left: 1.4rem;
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .guide-steps li::marker {
+    color: var(--accent-copper-light);
+    font-weight: 700;
+  }
+
+  .guide-steps strong {
+    display: block;
+    color: var(--text-main);
+    margin-bottom: 0.25rem;
+  }
+
+  .guide-steps p {
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .bps-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+    margin-top: 1.25rem;
+  }
+
+  @media (min-width: 760px) {
+    .bps-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .bps-box {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.25rem;
+  }
+
+  .bps-box h3 {
+    font-size: 1rem;
+    color: var(--accent-lavender);
+    margin-bottom: 0.7rem;
+  }
+
+  .compact-steps {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .format-list {
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .format-list dt {
+    color: var(--accent-copper-light);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+
+  .format-list dd {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .code-block {
+    margin: 0.85rem 0 0;
+    padding: 0.9rem 1rem;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  .code-block code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--accent-lavender);
+  }
+</style>

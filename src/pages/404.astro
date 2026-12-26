@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="ไม่พบหน้าที่ต้องการ">
+  <section class="section">
+    <div class="container">
+      <div class="not-found panel-ornate">
+        <div class="section-eyebrow">ARCHIVE ERROR 404</div>
+        <h1>ไม่พบบันทึกที่คุณกำลังค้นหา</h1>
+        <p class="text-muted">
+          หน้านี้อาจถูกย้าย เปลี่ยนเส้นทาง หรือยังไม่ได้รับการบันทึกลงในหอสมุด
+        </p>
+        <div class="not-found-actions">
+          <a href="/" class="btn btn-primary">กลับสู่หน้าแรก</a>
+          <a href="/library/" class="btn btn-secondary">เปิดดูคลังเกมแปล</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    max-width: 620px;
+    margin: 2rem auto;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .not-found p {
+    margin-bottom: 1.5rem;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+</style>

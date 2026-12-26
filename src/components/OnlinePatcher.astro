@@ -1,0 +1,842 @@
+---
+import type { WebPatcherConfig } from '../data/types';
+
+interface Props {
+  gameTitle: string;
+  config?: WebPatcherConfig;
+}
+
+const { gameTitle, config } = Astro.props;
+
+const isConfigReady = Boolean(
+  config &&
+    config.enabled &&
+    config.patchAssetUrl &&
+    config.expectedSourceSizeBytes > 0 &&
+    config.expectedSourceCrc32 &&
+    config.expectedTargetSizeBytes > 0 &&
+    config.expectedTargetCrc32
+);
+
+function formatBytes(bytes: number): string {
+  const mb = bytes / (1024 * 1024);
+  return `${mb.toFixed(2)} MB (${bytes.toLocaleString('en-US')} ไบต์)`;
+}
+---
+
+<section class="detail-section" id="online-patcher" aria-labelledby="online-patcher-heading">
+  <div class="section-header">
+    <div>
+      <div class="section-eyebrow">IN-BROWSER PATCH ENGINE • 100% LOCAL</div>
+      <h2 class="section-title" id="online-patcher-heading">แพตช์ภาษาไทยออนไลน์</h2>
+    </div>
+    {isConfigReady && config ? (
+      <span class="badge badge-ready">
+        <span class="badge-dot" aria-hidden="true"></span>
+        BPS v{config.patchVersion} พร้อมใช้งานในเบราว์เซอร์
+      </span>
+    ) : (
+      <span class="badge badge-pending">ยังไม่พร้อมใช้งาน</span>
+    )}
+  </div>
+
+  {!isConfigReady || !config ? (
+    <div class="callout callout-pending">
+      <div class="callout-title">ระบบแพตช์ออนไลน์ยังไม่พร้อมให้บริการสำหรับเกมนี้</div>
+      <p class="text-muted">
+        ยังไม่มีไฟล์แพตช์หรือค่า Checksum ที่ผ่านการยืนยันสำหรับเกม {gameTitle} ในขณะนี้
+      </p>
+    </div>
+  ) : (
+    <div
+      class="patcher-card panel-ornate"
+      id="patcher-root"
+      data-config={JSON.stringify(config)}
+    >
+      <!-- Privacy & Desktop Recommendation Banner -->
+      <div class="patcher-privacy-bar">
+        <div class="privacy-item">
+          <span class="privacy-icon" aria-hidden="true">🔒</span>
+          <div>
+            <strong>ประมวลผลในเครื่องของคุณ 100% (ไม่ส่งไฟล์ออกนอกเครื่อง)</strong>
+            <p>
+              ไฟล์ ROM/BIN ของคุณจะถูกอ่านและแพตช์ภายในเบราว์เซอร์เท่านั้น ไม่มีการอัปโหลดขึ้นเซิร์ฟเวอร์
+              ไม่ส่งข้อมูลไปยัง API และไม่เก็บไฟล์ไว้หลังใช้งานเสร็จ
+            </p>
+          </div>
+        </div>
+        <div class="privacy-specs">
+          <span class="badge badge-platform">ต้นฉบับ: {formatBytes(config.expectedSourceSizeBytes)}</span>
+          <span class="badge badge-copper mono">Source CRC32: {config.expectedSourceCrc32}</span>
+          <span class="badge badge-wip">แนะนำเบราว์เซอร์ 64-bit บนคอมพิวเตอร์</span>
+        </div>
+      </div>
+
+      <!-- Unsupported browser warning (hidden unless JS detects missing APIs) -->
+      <div class="callout callout-warn" id="patcher-unsupported" hidden>
+        <div class="callout-title">เบราว์เซอร์ของคุณไม่รองรับการแพตช์ในเบราว์เซอร์</div>
+        <p class="text-muted">
+          กรุณาใช้เบราว์เซอร์รุ่นใหม่บนคอมพิวเตอร์ (เช่น Google Chrome, Microsoft Edge หรือ Firefox 64-bit)
+          ที่รองรับ Web Workers และ File API
+        </p>
+      </div>
+
+      <!-- STEP 1: FILE SELECTION -->
+      <div class="patcher-step">
+        <div class="step-label-row">
+          <span class="step-num">1</span>
+          <div>
+            <h3>เลือกไฟล์เกมต้นฉบับภาษาญี่ปุ่น (.bin)</h3>
+            <p class="step-sub">{config.sourceFileLabel}</p>
+          </div>
+        </div>
+
+        <label class="dropzone" id="patcher-dropzone" for="patcher-file-input">
+          <input
+            type="file"
+            id="patcher-file-input"
+            accept=".bin,application/octet-stream"
+            class="sr-only"
+          />
+          <div class="dropzone-inner" id="dropzone-empty">
+            <span class="dropzone-icon" aria-hidden="true">💿</span>
+            <span class="dropzone-title">คลิกเพื่อเลือกไฟล์ .bin ต้นฉบับ หรือลากไฟล์มาวางที่นี่</span>
+            <span class="dropzone-hint">
+              ต้องเป็นไฟล์ Track 1 ภาษาญี่ปุ่นที่ครอบครองอย่างถูกกฎหมาย (ขนาด {config.expectedSourceSizeBytes.toLocaleString('en-US')} ไบต์)
+            </span>
+          </div>
+        </label>
+
+        <div class="selected-file-box" id="patcher-file-info" hidden>
+          <div class="selected-file-meta">
+            <span class="selected-file-icon" aria-hidden="true">📄</span>
+            <div>
+              <div class="selected-file-name mono" id="selected-file-name"></div>
+              <div class="selected-file-size" id="selected-file-size"></div>
+            </div>
+          </div>
+          <div class="selected-file-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-change-file">
+              เปลี่ยนไฟล์
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-remove-file">
+              ลบออก
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: VERIFICATION & PATCH ACTIONS -->
+      <div class="patcher-step">
+        <div class="step-label-row">
+          <span class="step-num">2</span>
+          <div>
+            <h3>ตรวจสอบต้นฉบับและแพตช์ภาษาไทย</h3>
+            <p class="step-sub">
+              ระบบจะตรวจสอบค่า CRC32 ของไฟล์ต้นฉบับก่อนทุกครั้ง หากไม่ตรงจะหยุดทันทีเพื่อความปลอดภัย
+            </p>
+          </div>
+        </div>
+
+        <div class="patcher-action-row">
+          <button type="button" class="btn btn-primary patcher-main-btn" id="btn-patch" disabled>
+            ตรวจสอบและแพตช์ภาษาไทย
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-verify-only" disabled>
+            ตรวจสอบไฟล์อย่างเดียว
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-cancel" hidden>
+            ยกเลิกการประมวลผล
+          </button>
+        </div>
+
+        <!-- PROGRESS BAR -->
+        <div class="progress-panel" id="patcher-progress-panel" hidden aria-live="polite">
+          <div class="progress-head">
+            <span id="patcher-progress-text">กำลังเตรียมการ...</span>
+            <span class="mono" id="patcher-progress-pct">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="patcher-progress-bar">
+            <div class="progress-fill" id="patcher-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- VERIFICATION RESULT BOX -->
+        <div class="status-box" id="patcher-verify-box" hidden aria-live="polite"></div>
+
+        <!-- ERROR BOX -->
+        <div class="callout callout-warn" id="patcher-error-box" hidden role="alert">
+          <div class="callout-title" id="patcher-error-title">ไม่สามารถดำเนินการแพตช์ได้</div>
+          <p class="text-muted" id="patcher-error-message"></p>
+        </div>
+      </div>
+
+      <!-- STEP 3: COMPLETION & DOWNLOAD -->
+      <div class="patcher-complete" id="patcher-complete-box" hidden aria-live="polite">
+        <div class="complete-header">
+          <span class="badge badge-ready">
+            <span class="badge-dot" aria-hidden="true"></span>
+            แพตช์ภาษาไทยและตรวจสอบ Target CRC32 ผ่านสมบูรณ์
+          </span>
+          <span class="mono complete-crc" id="complete-crc-summary"></span>
+        </div>
+
+        <p class="complete-desc">
+          สร้างไฟล์ภาษาไทยเรียบร้อยแล้ว กรุณาดาวน์โหลด<strong>ทั้งไฟล์ .bin และไฟล์ .cue</strong>
+          แล้วนำไปวางไว้ในโฟลเดอร์เดียวกัน
+        </p>
+
+        <div class="complete-downloads">
+          <a id="download-bin-link" class="btn btn-primary" download={config.outputBinFilename}>
+            ดาวน์โหลดไฟล์ภาษาไทย ({config.outputBinFilename})
+          </a>
+          <a id="download-cue-link" class="btn btn-secondary" download={config.outputCueFilename}>
+            ดาวน์โหลดไฟล์คู่กัน ({config.outputCueFilename})
+          </a>
+          <button type="button" class="btn btn-ghost" id="btn-reset-all">
+            ล้างข้อมูลและเริ่มต้นใหม่
+          </button>
+        </div>
+
+        {config.cueNote && (
+          <p class="cue-note">{config.cueNote}</p>
+        )}
+
+        <div class="duckstation-guide">
+          <h4>วิธีเปิดเล่นใน DuckStation</h4>
+          <ol>
+            <li>นำไฟล์ <code>{config.outputBinFilename}</code> และ <code>{config.outputCueFilename}</code> วางไว้ในโฟลเดอร์เดียวกัน (ห้ามเปลี่ยนชื่อไฟล์ .bin โดยไม่แก้ใน .cue)</li>
+            <li>เปิดโปรแกรม <strong>DuckStation</strong></li>
+            <li>เลือกเมนู <strong>System → Start File...</strong> (หรือเพิ่มโฟลเดอร์เกมเข้า Game List)</li>
+            <li>เลือกเปิดไฟล์ <code>{config.outputCueFilename}</code> เพื่อเริ่มเล่นเกมภาษาไทยได้เลย</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  )}
+</section>
+
+<script>
+  import type { WebPatcherConfig } from '../data/types';
+  import type { PatchWorkerRequest, PatchWorkerResponse } from '../workers/bps-patcher.worker';
+
+  const root = document.getElementById('patcher-root');
+  if (root) {
+    const config: WebPatcherConfig = JSON.parse(root.dataset.config || '{}');
+
+    const unsupportedBox = document.getElementById('patcher-unsupported');
+    const dropzone = document.getElementById('patcher-dropzone');
+    const fileInput = document.getElementById('patcher-file-input') as HTMLInputElement | null;
+    const fileInfoBox = document.getElementById('patcher-file-info');
+    const fileNameEl = document.getElementById('selected-file-name');
+    const fileSizeEl = document.getElementById('selected-file-size');
+    const btnChange = document.getElementById('btn-change-file') as HTMLButtonElement | null;
+    const btnRemove = document.getElementById('btn-remove-file') as HTMLButtonElement | null;
+    const btnPatch = document.getElementById('btn-patch') as HTMLButtonElement | null;
+    const btnVerify = document.getElementById('btn-verify-only') as HTMLButtonElement | null;
+    const btnCancel = document.getElementById('btn-cancel') as HTMLButtonElement | null;
+    const btnReset = document.getElementById('btn-reset-all') as HTMLButtonElement | null;
+
+    const progressPanel = document.getElementById('patcher-progress-panel');
+    const progressText = document.getElementById('patcher-progress-text');
+    const progressPct = document.getElementById('patcher-progress-pct');
+    const progressBar = document.getElementById('patcher-progress-bar');
+    const progressFill = document.getElementById('patcher-progress-fill');
+
+    const verifyBox = document.getElementById('patcher-verify-box');
+    const errorBox = document.getElementById('patcher-error-box');
+    const errorTitle = document.getElementById('patcher-error-title');
+    const errorMsg = document.getElementById('patcher-error-message');
+
+    const completeBox = document.getElementById('patcher-complete-box');
+    const completeCrc = document.getElementById('complete-crc-summary');
+    const downloadBinLink = document.getElementById('download-bin-link') as HTMLAnchorElement | null;
+    const downloadCueLink = document.getElementById('download-cue-link') as HTMLAnchorElement | null;
+
+    const browserSupported =
+      typeof Worker !== 'undefined' &&
+      typeof Blob !== 'undefined' &&
+      typeof URL !== 'undefined' &&
+      typeof URL.createObjectURL === 'function';
+
+    let selectedFile: File | null = null;
+    let activeWorker: Worker | null = null;
+    let isProcessing = false;
+    let binObjectUrl: string | null = null;
+    let cueObjectUrl: string | null = null;
+
+    function formatSize(bytes: number): string {
+      const mb = bytes / (1024 * 1024);
+      return `${mb.toFixed(2)} MB (${bytes.toLocaleString('en-US')} ไบต์)`;
+    }
+
+    function revokeDownloadUrls() {
+      if (binObjectUrl) {
+        URL.revokeObjectURL(binObjectUrl);
+        binObjectUrl = null;
+      }
+      if (cueObjectUrl) {
+        URL.revokeObjectURL(cueObjectUrl);
+        cueObjectUrl = null;
+      }
+      if (downloadBinLink) downloadBinLink.removeAttribute('href');
+      if (downloadCueLink) downloadCueLink.removeAttribute('href');
+    }
+
+    function terminateWorker() {
+      if (activeWorker) {
+        activeWorker.terminate();
+        activeWorker = null;
+      }
+      isProcessing = false;
+    }
+
+    function hideOutputs() {
+      if (verifyBox) verifyBox.hidden = true;
+      if (errorBox) errorBox.hidden = true;
+      if (completeBox) completeBox.hidden = true;
+      if (progressPanel) progressPanel.hidden = true;
+      revokeDownloadUrls();
+    }
+
+    function updateButtons() {
+      const canRun = browserSupported && selectedFile !== null && !isProcessing;
+      if (btnPatch) btnPatch.disabled = !canRun;
+      if (btnVerify) btnVerify.disabled = !canRun;
+      if (btnCancel) btnCancel.hidden = !isProcessing;
+      if (btnChange) btnChange.disabled = isProcessing;
+      if (btnRemove) btnRemove.disabled = isProcessing;
+    }
+
+    function setProgress(percent: number, message: string) {
+      if (!progressPanel || !progressText || !progressPct || !progressBar || !progressFill) return;
+      progressPanel.hidden = false;
+      const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      progressText.textContent = message;
+      progressPct.textContent = `${clamped}%`;
+      progressBar.setAttribute('aria-valuenow', String(clamped));
+      progressFill.style.width = `${clamped}%`;
+    }
+
+    function showError(title: string, message: string) {
+      if (!errorBox || !errorTitle || !errorMsg) return;
+      if (completeBox) completeBox.hidden = true;
+      errorTitle.textContent = title;
+      errorMsg.textContent = message;
+      errorBox.hidden = false;
+    }
+
+    function showVerifyResult(matched: boolean, htmlMessage: string) {
+      if (!verifyBox) return;
+      verifyBox.className = matched
+        ? 'status-box status-box-ok'
+        : 'status-box status-box-fail';
+      verifyBox.innerHTML = htmlMessage;
+      verifyBox.hidden = false;
+    }
+
+    function buildCueContent(binFilename: string, trackMode: string): string {
+      return `FILE "${binFilename}" BINARY\r\n  TRACK 01 ${trackMode}\r\n    INDEX 01 00:00:00\r\n`;
+    }
+
+    function setSelectedFile(file: File | null) {
+      terminateWorker();
+      hideOutputs();
+      selectedFile = file;
+
+      if (file && fileInfoBox && dropzone && fileNameEl && fileSizeEl) {
+        fileNameEl.textContent = file.name;
+        fileSizeEl.textContent = `ขนาดไฟล์: ${formatSize(file.size)}`;
+        fileInfoBox.hidden = false;
+        dropzone.hidden = true;
+      } else if (fileInfoBox && dropzone) {
+        fileInfoBox.hidden = true;
+        dropzone.hidden = false;
+        if (fileInput) fileInput.value = '';
+      }
+
+      updateButtons();
+    }
+
+    function startWorker(mode: 'verify' | 'patch') {
+      if (!browserSupported || !selectedFile || isProcessing) return;
+
+      hideOutputs();
+      isProcessing = true;
+      updateButtons();
+      setProgress(0, mode === 'verify' ? 'กำลังเริ่มตรวจสอบไฟล์ต้นฉบับ...' : 'กำลังเริ่มตรวจสอบและเตรียมแพตช์...');
+
+      try {
+        activeWorker = new Worker(
+          new URL('../workers/bps-patcher.worker.ts', import.meta.url),
+          { type: 'module' }
+        );
+      } catch {
+        isProcessing = false;
+        updateButtons();
+        if (progressPanel) progressPanel.hidden = true;
+        showError(
+          'ไม่สามารถเปิด Web Worker ได้',
+          'เบราว์เซอร์ของคุณไม่อนุญาตให้รัน Web Worker กรุณาลองใช้ Chrome, Edge หรือ Firefox รุ่นล่าสุด'
+        );
+        return;
+      }
+
+      activeWorker.onmessage = (event: MessageEvent<PatchWorkerResponse>) => {
+        const msg = event.data;
+
+        if (msg.type === 'progress') {
+          setProgress(msg.percent, msg.message);
+          return;
+        }
+
+        if (msg.type === 'verified') {
+          terminateWorker();
+          if (progressPanel) progressPanel.hidden = true;
+          updateButtons();
+
+          if (msg.matched) {
+            showVerifyResult(
+              true,
+              `<strong>✓ ไฟล์ต้นฉบับตรงกับเวอร์ชันที่รองรับ</strong><br/>CRC32: <code>${msg.actualCrc32}</code> • ขนาด: ${formatSize(msg.actualSize)} — พร้อมกดปุ่ม "ตรวจสอบและแพตช์ภาษาไทย" ได้เลย`
+            );
+          } else {
+            showVerifyResult(
+              false,
+              `<strong>✕ ไฟล์ต้นฉบับไม่ตรงกับรุ่นที่รองรับ</strong><br/>${msg.reason ?? 'ค่า Checksum หรือขนาดไฟล์ไม่ตรงกัน'}`
+            );
+          }
+          return;
+        }
+
+        if (msg.type === 'complete') {
+          terminateWorker();
+          if (progressPanel) progressPanel.hidden = true;
+          updateButtons();
+
+          revokeDownloadUrls();
+
+          const binBlob = new Blob([msg.buffer], { type: 'application/octet-stream' });
+          binObjectUrl = URL.createObjectURL(binBlob);
+
+          const cueText = buildCueContent(config.outputBinFilename, config.cueTrackMode);
+          const cueBlob = new Blob([cueText], { type: 'text/plain;charset=utf-8' });
+          cueObjectUrl = URL.createObjectURL(cueBlob);
+
+          if (downloadBinLink) {
+            downloadBinLink.href = binObjectUrl;
+            downloadBinLink.download = config.outputBinFilename;
+          }
+          if (downloadCueLink) {
+            downloadCueLink.href = cueObjectUrl;
+            downloadCueLink.download = config.outputCueFilename;
+          }
+          if (completeCrc) {
+            completeCrc.textContent = `Target CRC32: ${msg.targetCrc32} • ${formatSize(msg.targetSize)}`;
+          }
+          if (completeBox) {
+            completeBox.hidden = false;
+          }
+          return;
+        }
+
+        if (msg.type === 'error') {
+          terminateWorker();
+          if (progressPanel) progressPanel.hidden = true;
+          updateButtons();
+          showError('ไม่สามารถแพตช์ไฟล์ได้', msg.message);
+        }
+      };
+
+      activeWorker.onerror = () => {
+        terminateWorker();
+        if (progressPanel) progressPanel.hidden = true;
+        updateButtons();
+        showError(
+          'เกิดข้อผิดพลาดระหว่างประมวลผลในเบราว์เซอร์',
+          'อาจเกิดจากหน่วยความจำ (RAM) ไม่เพียงพอหรือไฟล์ต้นฉบับเสียหาย แนะนำให้ใช้เบราว์เซอร์ 64-bit บนคอมพิวเตอร์แล้วลองใหม่อีกครั้ง'
+        );
+      };
+
+      const request: PatchWorkerRequest = {
+        type: mode,
+        file: selectedFile,
+        patchUrl: config.patchAssetUrl,
+        expectedSourceSize: config.expectedSourceSizeBytes,
+        expectedSourceCrc32: config.expectedSourceCrc32,
+        expectedTargetSize: config.expectedTargetSizeBytes,
+        expectedTargetCrc32: config.expectedTargetCrc32,
+      };
+
+      activeWorker.postMessage(request);
+    }
+
+    if (!browserSupported) {
+      if (unsupportedBox) unsupportedBox.hidden = false;
+      updateButtons();
+    }
+
+    fileInput?.addEventListener('change', () => {
+      const file = fileInput.files?.[0] ?? null;
+      if (file) setSelectedFile(file);
+    });
+
+    dropzone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('is-dragover');
+    });
+
+    dropzone?.addEventListener('dragleave', () => {
+      dropzone.classList.remove('is-dragover');
+    });
+
+    dropzone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('is-dragover');
+      const file = e.dataTransfer?.files?.[0] ?? null;
+      if (file) setSelectedFile(file);
+    });
+
+    btnChange?.addEventListener('click', () => {
+      fileInput?.click();
+    });
+
+    btnRemove?.addEventListener('click', () => {
+      setSelectedFile(null);
+    });
+
+    btnPatch?.addEventListener('click', () => {
+      startWorker('patch');
+    });
+
+    btnVerify?.addEventListener('click', () => {
+      startWorker('verify');
+    });
+
+    btnCancel?.addEventListener('click', () => {
+      terminateWorker();
+      if (progressPanel) progressPanel.hidden = true;
+      updateButtons();
+      showError('ยกเลิกการประมวลผลแล้ว', 'คุณได้ยกเลิกการทำงานก่อนเสร็จสมบูรณ์ ข้อมูลชั่วคราวถูกล้างออกจากหน่วยความจำแล้ว');
+    });
+
+    btnReset?.addEventListener('click', () => {
+      setSelectedFile(null);
+    });
+
+    window.addEventListener('beforeunload', () => {
+      terminateWorker();
+      revokeDownloadUrls();
+    });
+  }
+</script>
+
+<style>
+  .patcher-card {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .patcher-card {
+      padding: 1.85rem;
+    }
+  }
+
+  .patcher-privacy-bar {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--accent-arcane);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .privacy-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .privacy-icon {
+    font-size: 1.2rem;
+    line-height: 1.4;
+  }
+
+  .privacy-item strong {
+    display: block;
+    font-size: 0.94rem;
+    color: var(--text-main);
+    margin-bottom: 0.2rem;
+  }
+
+  .privacy-item p {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .privacy-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .patcher-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .step-label-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-crimson-soft);
+    border: 1px solid var(--accent-crimson-border);
+    color: #FCA5A5;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .step-label-row h3 {
+    margin: 0 0 0.18rem;
+    font-size: 1.06rem;
+  }
+
+  .step-sub {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .dropzone {
+    display: block;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: rgba(14, 11, 20, 0.72);
+    padding: 2rem 1.25rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  }
+
+  .dropzone:hover,
+  .dropzone.is-dragover {
+    border-color: var(--accent-copper-light);
+    background: rgba(157, 78, 221, 0.08);
+  }
+
+  .dropzone-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .dropzone-icon {
+    font-size: 1.85rem;
+  }
+
+  .dropzone-title {
+    font-weight: 600;
+    color: var(--text-main);
+    font-size: 0.96rem;
+  }
+
+  .dropzone-hint {
+    font-size: 0.83rem;
+    color: var(--text-subtle);
+  }
+
+  .selected-file-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.95rem 1.15rem;
+    background: var(--bg-inset);
+    border: 1px solid var(--accent-copper-border);
+    border-radius: var(--radius-md);
+  }
+
+  .selected-file-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .selected-file-icon {
+    font-size: 1.35rem;
+  }
+
+  .selected-file-name {
+    font-size: 0.9rem;
+    color: var(--text-main);
+    word-break: break-all;
+  }
+
+  .selected-file-size {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .selected-file-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .btn-sm {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.84rem;
+  }
+
+  .patcher-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .patcher-main-btn {
+    padding: 0.78rem 1.5rem;
+    font-size: 0.98rem;
+  }
+
+  .progress-panel {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.15rem;
+  }
+
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.88rem;
+    color: var(--text-main);
+    margin-bottom: 0.55rem;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(185, 165, 212, 0.14);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-arcane), var(--accent-crimson-light), var(--accent-copper-light));
+    border-radius: 999px;
+    transition: width 120ms linear;
+  }
+
+  .status-box {
+    padding: 0.95rem 1.15rem;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .status-box-ok {
+    background: var(--status-ready-bg);
+    border: 1px solid var(--status-ready-border);
+    color: var(--status-ready-text);
+  }
+
+  .status-box-fail {
+    background: var(--status-warn-bg);
+    border: 1px solid var(--status-warn-border);
+    color: var(--status-warn-text);
+  }
+
+  .patcher-complete {
+    background: rgba(20, 32, 27, 0.72);
+    border: 1px solid var(--status-ready-border);
+    border-radius: var(--radius-md);
+    padding: 1.35rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .complete-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .complete-crc {
+    font-size: 0.8rem;
+    color: var(--status-ready-text);
+  }
+
+  .complete-desc {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--text-main);
+  }
+
+  .complete-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .cue-note {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    background: rgba(14, 11, 20, 0.55);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.85rem;
+  }
+
+  .duckstation-guide {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.15rem;
+  }
+
+  .duckstation-guide h4 {
+    margin: 0 0 0.5rem;
+    font-size: 0.96rem;
+    color: var(--accent-copper-light);
+  }
+
+  .duckstation-guide ol {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+</style>

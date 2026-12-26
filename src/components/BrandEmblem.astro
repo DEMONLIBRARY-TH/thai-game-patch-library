@@ -1,0 +1,50 @@
+---
+interface Props {
+  size?: number;
+  class?: string;
+}
+
+const { size = 38, class: className = '' } = Astro.props;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 64 64"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  class={className}
+  aria-hidden="true"
+>
+  <!-- Outer Gothic Arch -->
+  <path
+    d="M32 5C20 13.5 12 24.5 12 39V57H52V39C52 24.5 44 13.5 32 5Z"
+    fill="#201C26"
+    stroke="#A66B43"
+    stroke-width="2.2"
+  />
+  <!-- Inner Filigree Arch -->
+  <path
+    d="M32 12C23.2 18.8 18 27 18 38.5V51H46V38.5C46 27 40.8 18.8 32 12Z"
+    stroke="#B9A5D4"
+    stroke-opacity="0.55"
+    stroke-width="1.2"
+  />
+  <!-- Star / Lozenge Crest -->
+  <path
+    d="M32 19L35.8 25.5L32 32L28.2 25.5L32 19Z"
+    fill="#B9A5D4"
+    fill-opacity="0.88"
+  />
+  <circle cx="32" cy="25.5" r="1.6" fill="#17151B" />
+  <!-- Open Tome / Archive Pages -->
+  <path
+    d="M21 40.5C24.8 38.6 28.8 38.6 32 40.6C35.2 38.6 39.2 38.6 43 40.5V47.5C39.2 45.8 35.2 45.8 32 47.6C28.8 45.8 24.8 45.8 21 47.5V40.5Z"
+    fill="#A66B43"
+    fill-opacity="0.92"
+  />
+  <path d="M32 40.6V47.6" stroke="#17151B" stroke-width="1.4" />
+  <!-- Corner Accents -->
+  <path d="M12 57H18" stroke="#B9A5D4" stroke-width="1.5" stroke-opacity="0.6" />
+  <path d="M46 57H52" stroke="#B9A5D4" stroke-width="1.5" stroke-opacity="0.6" />
+</svg>

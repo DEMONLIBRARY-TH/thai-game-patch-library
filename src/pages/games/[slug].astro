@@ -1,0 +1,636 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CoverPlaceholder from '../../components/CoverPlaceholder.astro';
+import OnlinePatcher from '../../components/OnlinePatcher.astro';
+import { GAMES } from '../../data/games';
+import type { GameEntry } from '../../data/types';
+import { STATUS_META, formatThaiDate } from '../../data/types';
+
+export function getStaticPaths() {
+  return GAMES.map((game) => ({
+    params: { slug: game.slug },
+    props: { game },
+  }));
+}
+
+interface Props {
+  game: GameEntry;
+}
+
+const { game } = Astro.props;
+const statusMeta = STATUS_META[game.status];
+
+const verifiedPatchFiles = game.patchFiles.filter(
+  (file) => typeof file.downloadUrl === 'string' && file.downloadUrl.trim().length > 0
+);
+const pendingPatchFiles = game.patchFiles.filter(
+  (file) => !file.downloadUrl || file.downloadUrl.trim().length === 0
+);
+---
+
+<BaseLayout
+  title={`${game.title} (${game.platform})`}
+  description={`${game.title} แพตช์แปลภาษาไทยสำหรับ ${game.platform} — ${game.description}`}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="เส้นทางหน้าเว็บ">
+        <a href="/">หน้าแรก</a>
+        <span aria-hidden="true">/</span>
+        <a href="/library/">คลังเกมแปล</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{game.title}</span>
+      </nav>
+
+      <!-- GAME HEADER -->
+      <header class="game-hero panel-ornate">
+        <div class="game-hero-cover">
+          <CoverPlaceholder
+            title={game.title}
+            originalTitle={game.originalTitle}
+            platform={game.platform}
+            coverImage={game.coverImage}
+            aspect="detail"
+          />
+        </div>
+
+        <div class="game-hero-info">
+          <div class="hero-badges">
+            <span class="badge badge-platform">{game.platform}</span>
+            <span class={`badge ${statusMeta.badgeClass}`}>
+              <span class="badge-dot" aria-hidden="true"></span>
+              {statusMeta.label}
+            </span>
+          </div>
+
+          <h1 class="game-title">{game.title}</h1>
+          <p class="game-original-title">{game.originalTitle}</p>
+          <p class="game-desc">{game.description}</p>
+
+          <dl class="meta-grid">
+            <div class="meta-item">
+              <dt>ภาษาต้นฉบับ</dt>
+              <dd>{game.originalLanguage}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>ภาษาที่แปล</dt>
+              <dd>{game.targetLanguage}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>ประเภทการแปล</dt>
+              <dd>{game.translationType}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>เวอร์ชันปัจจุบัน</dt>
+              <dd>{game.version}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>วันที่เผยแพร่แพตช์</dt>
+              <dd>{formatThaiDate(game.releaseDate)}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>อัปเดตข้อมูลล่าสุด</dt>
+              <dd>{formatThaiDate(game.lastUpdated)}</dd>
+            </div>
+          </dl>
+        </div>
+      </header>
+
+      <!-- IN-BROWSER ROM PATCHER -->
+      <OnlinePatcher gameTitle={game.title} config={game.webPatcher} />
+
+      <!-- PATCH DOWNLOAD SECTION -->
+      <section class="detail-section" id="download" aria-labelledby="download-heading">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">PATCH DISTRIBUTION</div>
+            <h2 class="section-title" id="download-heading">ดาวน์โหลดไฟล์แพตช์</h2>
+          </div>
+          <span class="badge">แจกจ่ายเฉพาะไฟล์แพตช์ผ่าน GitHub Releases</span>
+        </div>
+
+        {verifiedPatchFiles.length > 0 ? (
+          <div class="patch-list">
+            {verifiedPatchFiles.map((file) => (
+              <div class="patch-item panel">
+                <div class="patch-item-info">
+                  <div class="patch-item-head">
+                    <span class="badge badge-copper mono">{file.format}</span>
+                    <span class="patch-filename mono">{file.filename}</span>
+                  </div>
+                  <div class="patch-meta-row">
+                    <span>เวอร์ชัน: <strong>{file.version}</strong></span>
+                    <span>ขนาดไฟล์: <strong>{file.fileSize ?? 'ยังไม่ระบุ'}</strong></span>
+                    <span>วันที่เผยแพร่: <strong>{formatThaiDate(file.releaseDate)}</strong></span>
+                  </div>
+                  {file.notes && <p class="patch-note">{file.notes}</p>}
+                </div>
+                <a
+                  href={file.downloadUrl!}
+                  class="btn btn-primary patch-dl-btn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ดาวน์โหลดแพตช์
+                </a>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="callout callout-pending pending-download-box">
+            <div class="callout-title">
+              <span class="badge badge-pending">
+                <span class="badge-dot" aria-hidden="true"></span>
+                กำลังเตรียมแพตช์ดาวน์โหลด
+              </span>
+            </div>
+            <p>
+              ขณะนี้ยังไม่มีไฟล์แพตช์สำหรับดาวน์โหลดสาธารณะสำหรับเกม <strong>{game.title}</strong>
+              เนื่องจากกำลังอยู่ระหว่างการตรวจสอบความถูกต้องขั้นสุดท้ายและการจัดแพ็กเกจไฟล์แพตช์
+              เมื่อไฟล์แพตช์ผ่านการตรวจสอบและอัปโหลดขึ้น GitHub Releases แล้ว ลิงก์ดาวน์โหลดจะปรากฏในส่วนนี้โดยอัตโนมัติ
+            </p>
+            {pendingPatchFiles.length > 0 && (
+              <p class="text-subtle" style="margin-top: 0.5rem; font-size: 0.86rem;">
+                มีรายการไฟล์ที่อยู่ระหว่างรอเผยแพร่ {pendingPatchFiles.length} รายการ
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
+      <!-- TWO-COLUMN DETAILS -->
+      <div class="detail-columns">
+        <div class="detail-main">
+          <!-- TRANSLATION SCOPE -->
+          <section class="detail-card panel">
+            <h2>ขอบเขตการแปล</h2>
+            <ul class="styled-list">
+              {game.translationScope.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+
+          <!-- KNOWN ISSUES -->
+          <section class="detail-card panel">
+            <h2>ข้อจำกัดและปัญหาที่ทราบ</h2>
+            {game.knownIssues.length > 0 ? (
+              <div class="callout callout-warn">
+                <ul class="styled-list compact-list">
+                  {game.knownIssues.map((issue) => (
+                    <li>{issue}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p class="text-muted">ยังไม่มีรายงานปัญหาที่ทราบในขณะนี้</p>
+            )}
+          </section>
+
+          <!-- INSTALLATION GUIDE -->
+          <section class="detail-card panel">
+            <div class="card-head-row">
+              <h2>วิธีติดตั้งแพตช์</h2>
+              <a href="/guide/" class="btn btn-ghost">คู่มือฉบับเต็มและวิธีใช้ BPS →</a>
+            </div>
+            <ol class="steps-list">
+              {game.installationGuide.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ol>
+          </section>
+
+          <!-- CHANGELOG -->
+          <section class="detail-card panel">
+            <h2>ประวัติเวอร์ชัน (Version History)</h2>
+            <div class="changelog-list">
+              {game.changelog.map((entry) => (
+                <div class="changelog-entry">
+                  <div class="changelog-head">
+                    <strong>{entry.version}</strong>
+                    <span class="text-subtle">{formatThaiDate(entry.date)}</span>
+                  </div>
+                  <ul class="styled-list compact-list">
+                    {entry.changes.map((change) => (
+                      <li>{change}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <!-- SCREENSHOTS -->
+          <section class="detail-card panel">
+            <h2>ภาพตัวอย่างในเกม (Screenshots)</h2>
+            {game.screenshots.length > 0 ? (
+              <div class="screenshots-grid">
+                {game.screenshots.map((shot) => (
+                  <figure class="screenshot-item">
+                    <img src={shot.src} alt={shot.caption} loading="lazy" />
+                    <figcaption>{shot.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            ) : (
+              <div class="screenshots-empty">
+                <p class="text-muted">ยังไม่มีภาพตัวอย่างในขณะนี้ — จะเพิ่มภาพตัวอย่างภาษาไทยเมื่อจัดเตรียมไฟล์เผยแพร่เรียบร้อย</p>
+              </div>
+            )}
+          </section>
+        </div>
+
+        <!-- SIDEBAR: ROM REQUIREMENTS, CHECKSUMS, CREDITS -->
+        <aside class="detail-sidebar">
+          <section class="detail-card panel">
+            <h2>ข้อกำหนดไฟล์เกมต้นฉบับ</h2>
+            <p class="sidebar-hint">
+              ต้องใช้ไฟล์เกมต้นฉบับที่คุณครอบครองอย่างถูกกฎหมายเท่านั้น หอสมุดนี้ไม่มีการแจกจ่ายไฟล์เกม
+            </p>
+            <dl class="spec-list">
+              <div class="spec-row">
+                <dt>โซน / ภูมิภาค</dt>
+                <dd>{game.originalRomRequirements.region}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>รหัสแผ่น / รหัสตลับ</dt>
+                <dd class="mono">{game.originalRomRequirements.serialNumber ?? 'รอการยืนยัน'}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>รุ่น / Revision</dt>
+                <dd>{game.originalRomRequirements.revision ?? 'รอการยืนยัน'}</dd>
+              </div>
+              <div class="spec-row">
+                <dt>รูปแบบไฟล์ต้นฉบับ</dt>
+                <dd>{game.originalRomRequirements.fileFormat}</dd>
+              </div>
+            </dl>
+            {game.originalRomRequirements.notes && (
+              <p class="spec-note">{game.originalRomRequirements.notes}</p>
+            )}
+          </section>
+
+          <section class="detail-card panel">
+            <div class="checksum-header">
+              <h2>Checksum ไฟล์ต้นฉบับ</h2>
+              <span class={`badge ${game.checksums.verified ? 'badge-ready' : 'badge-pending'}`}>
+                {game.checksums.verified ? 'ตรวจสอบแล้ว' : 'รอการยืนยัน'}
+              </span>
+            </div>
+
+            {game.checksums.note && <p class="sidebar-hint">{game.checksums.note}</p>}
+
+            <dl class="hash-list">
+              <div class="hash-row">
+                <dt>CRC32</dt>
+                <dd class="mono">{game.checksums.crc32 ?? 'ยังไม่ระบุ / รอการตรวจสอบ'}</dd>
+              </div>
+              <div class="hash-row">
+                <dt>MD5</dt>
+                <dd class="mono">{game.checksums.md5 ?? 'ยังไม่ระบุ / รอการตรวจสอบ'}</dd>
+              </div>
+              <div class="hash-row">
+                <dt>SHA-1</dt>
+                <dd class="mono">{game.checksums.sha1 ?? 'ยังไม่ระบุ / รอการตรวจสอบ'}</dd>
+              </div>
+              <div class="hash-row">
+                <dt>SHA-256</dt>
+                <dd class="mono">{game.checksums.sha256 ?? 'ยังไม่ระบุ / รอการตรวจสอบ'}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="detail-card panel">
+            <h2>เครดิตผู้จัดทำ</h2>
+            <dl class="spec-list">
+              {game.credits.map((credit) => (
+                <div class="spec-row">
+                  <dt>{credit.role}</dt>
+                  <dd>{credit.name}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .game-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    padding: 1.5rem;
+    margin-bottom: 2.25rem;
+  }
+
+  @media (min-width: 880px) {
+    .game-hero {
+      grid-template-columns: 0.9fr 1.3fr;
+      padding: 1.9rem;
+      align-items: start;
+    }
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .game-title {
+    font-family: var(--font-display);
+    margin: 0 0 0.25rem;
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+  }
+
+  .game-original-title {
+    color: var(--text-subtle);
+    font-size: 0.95rem;
+    margin: 0 0 1rem;
+  }
+
+  .game-desc {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.85rem;
+    margin: 0;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .meta-item dt {
+    font-size: 0.76rem;
+    color: var(--text-subtle);
+    margin-bottom: 0.15rem;
+  }
+
+  .meta-item dd {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-main);
+  }
+
+  .detail-section {
+    margin-bottom: 2.25rem;
+  }
+
+  .patch-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .patch-item {
+    padding: 1.25rem 1.4rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-color: var(--accent-copper-border);
+  }
+
+  .patch-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .patch-filename {
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--text-main);
+    word-break: break-all;
+  }
+
+  .patch-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .patch-note {
+    margin-top: 0.5rem;
+    font-size: 0.86rem;
+    color: var(--text-subtle);
+  }
+
+  .pending-download-box p {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+  }
+
+  .detail-columns {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 940px) {
+    .detail-columns {
+      grid-template-columns: 1.45fr 0.95fr;
+    }
+  }
+
+  .detail-main,
+  .detail-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .detail-card {
+    padding: 1.4rem 1.5rem;
+  }
+
+  .detail-card h2 {
+    font-size: 1.25rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .card-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-head-row h2 {
+    margin: 0;
+  }
+
+  .styled-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+  }
+
+  .compact-list {
+    gap: 0.4rem;
+  }
+
+  .steps-list {
+    margin: 0;
+    padding-left: 1.35rem;
+    display: grid;
+    gap: 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+  }
+
+  .steps-list li::marker {
+    color: var(--accent-copper-light);
+    font-weight: 600;
+  }
+
+  .changelog-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .changelog-entry {
+    padding-left: 1rem;
+    border-left: 2px solid var(--accent-copper-border);
+  }
+
+  .changelog-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.94rem;
+  }
+
+  .screenshots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .screenshot-item {
+    margin: 0;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .screenshot-item figcaption {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .screenshots-empty {
+    padding: 1.65rem 1.25rem;
+    text-align: center;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    font-size: 0.9rem;
+  }
+
+  .sidebar-hint {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+
+  .spec-list {
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .spec-row {
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .spec-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .spec-row dt {
+    font-size: 0.78rem;
+    color: var(--text-subtle);
+    margin-bottom: 0.15rem;
+  }
+
+  .spec-row dd {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    word-break: break-word;
+  }
+
+  .spec-note {
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.84rem;
+    color: var(--text-subtle);
+  }
+
+  .checksum-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .checksum-header h2 {
+    margin: 0;
+  }
+
+  .hash-list {
+    margin: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .hash-row {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.8rem;
+  }
+
+  .hash-row dt {
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: var(--accent-lavender);
+    margin-bottom: 0.18rem;
+  }
+
+  .hash-row dd {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    word-break: break-all;
+  }
+</style>

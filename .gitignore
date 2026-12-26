@@ -1,0 +1,38 @@
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
+
+# Environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Never commit copyrighted game images
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+*.rom
+*.sfc
+*.smc
+*.nes
+*.gba
+*.gbc
+*.gb
+*.nds
+
+# Keep local public/patches out of Cloudflare Pages dist/ (>25 MiB limit)
+public/patches/
+
+# Allow verified BPS patch assets in patch-assets/ (hosted free via GitHub raw, <100 MiB limit)
+*.ips
+*.ups
+*.ppf
+*.xdelta
+*.bps
+!patch-assets/
+!patch-assets/**
+!patch-assets/**/*.bps

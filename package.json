@@ -1,0 +1,16 @@
+{
+  "name": "thai-game-patch-library",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "หอสมุดแพตช์ภาษาไทยสำหรับเกมคลาสสิก — Thai Game Patch Library",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^5.7.0"
+  }
+}

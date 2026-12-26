@@ -1,0 +1,171 @@
+---
+import type { GameEntry } from '../data/types';
+import { STATUS_META, formatThaiDate, hasAvailableDownload } from '../data/types';
+import CoverPlaceholder from './CoverPlaceholder.astro';
+
+interface Props {
+  game: GameEntry;
+}
+
+const { game } = Astro.props;
+const statusMeta = STATUS_META[game.status];
+const downloadable = hasAvailableDownload(game);
+---
+
+<article
+  class="game-card panel"
+  data-title={game.title.toLowerCase()}
+  data-original-title={game.originalTitle.toLowerCase()}
+  data-platform={game.platform}
+  data-status={game.status}
+  data-updated={game.lastUpdated}
+>
+  <a href={`/games/${game.slug}/`} class="game-card-link" aria-label={`เปิดดูข้อมูลเกม ${game.title}`}>
+    <CoverPlaceholder
+      title={game.title}
+      originalTitle={game.originalTitle}
+      platform={game.platform}
+      coverImage={game.coverImage}
+      aspect="card"
+    />
+
+    <div class="game-card-body">
+      <div class="game-card-badges">
+        <span class="badge badge-platform">{game.platform}</span>
+        <span class={`badge ${statusMeta.badgeClass}`}>
+          <span class="badge-dot" aria-hidden="true"></span>
+          {statusMeta.shortLabel}
+        </span>
+      </div>
+
+      <h3 class="game-card-title">{game.title}</h3>
+      <p class="game-card-orig">{game.originalTitle}</p>
+      <p class="game-card-desc">{game.description}</p>
+
+      <div class="game-card-footer">
+        <div class="game-card-meta">
+          <span class="meta-label">อัปเดตล่าสุด</span>
+          <span class="meta-value">{formatThaiDate(game.lastUpdated)}</span>
+        </div>
+        <span class={`patch-pill ${downloadable ? 'patch-ready' : 'patch-pending'}`}>
+          {downloadable ? 'มีแพตช์พร้อมโหลด' : 'กำลังเตรียมแพตช์'}
+        </span>
+      </div>
+    </div>
+  </a>
+</article>
+
+<style>
+  .game-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition:
+      transform var(--transition-med),
+      border-color var(--transition-med),
+      box-shadow var(--transition-med);
+  }
+
+  .game-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-copper-border);
+    box-shadow: 0 16px 36px rgba(6, 4, 10, 0.56);
+  }
+
+  .game-card-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .game-card-body {
+    padding: 1.2rem 1.25rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .game-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .game-card-title {
+    margin: 0 0 0.2rem;
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    letter-spacing: 0.02em;
+    color: var(--text-main);
+    transition: color var(--transition-fast);
+  }
+
+  .game-card:hover .game-card-title {
+    color: var(--accent-copper-light);
+  }
+
+  .game-card-orig {
+    margin: 0 0 0.7rem;
+    font-size: 0.84rem;
+    color: var(--text-subtle);
+  }
+
+  .game-card-desc {
+    margin: 0 0 1.1rem;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .game-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.8rem;
+  }
+
+  .game-card-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  .meta-label {
+    color: var(--text-subtle);
+    font-size: 0.72rem;
+  }
+
+  .meta-value {
+    color: var(--text-muted);
+  }
+
+  .patch-pill {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+
+  .patch-ready {
+    background: var(--status-ready-bg);
+    color: var(--status-ready-text);
+    border: 1px solid var(--status-ready-border);
+  }
+
+  .patch-pending {
+    background: var(--status-pending-bg);
+    color: var(--status-pending-text);
+    border: 1px solid var(--status-pending-border);
+  }
+</style>

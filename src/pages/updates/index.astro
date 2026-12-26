@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { UPDATES } from '../../data/updates';
+import { UPDATE_CATEGORY_META, formatThaiDate } from '../../data/types';
+
+const sortedUpdates = [...UPDATES].sort((a, b) => b.date.localeCompare(a.date));
+const categories = Object.entries(UPDATE_CATEGORY_META);
+---
+
+<BaseLayout
+  title="ข่าวสารและอัปเดต"
+  description="ติดตามโปรเจกต์แปลใหม่ การอัปเดตแพตช์ การแก้ไขบั๊ก และประกาศจากหอสมุด Thai Game Patch Library"
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">ARCHIVE CHRONICLE</div>
+          <h1 class="section-title">ข่าวสารและบันทึกอัปเดต</h1>
+          <p class="section-subtitle">
+            ติดตามโปรเจกต์แปลภาษาไทยใหม่ๆ การอัปเดตแพตช์ การแก้ไขข้อผิดพลาด และประกาศสำคัญของหอสมุด
+          </p>
+        </div>
+      </div>
+
+      <!-- CATEGORY FILTER PILLS -->
+      <div class="category-bar" role="group" aria-label="กรองหมวดหมู่ข่าวสาร">
+        <button type="button" class="cat-btn is-active" data-category="all">
+          ทั้งหมด ({sortedUpdates.length})
+        </button>
+        {categories.map(([key, meta]) => {
+          const count = sortedUpdates.filter((u) => u.category === key).length;
+          return (
+            <button type="button" class="cat-btn" data-category={key}>
+              {meta.label} ({count})
+            </button>
+          );
+        })}
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="updates-timeline" id="updates-list">
+        {sortedUpdates.map((entry) => {
+          const meta = UPDATE_CATEGORY_META[entry.category];
+          return (
+            <article class="update-card panel" data-category={entry.category}>
+              <div class="update-card-header">
+                <span class={`badge ${meta.badgeClass}`}>{meta.label}</span>
+                <time datetime={entry.date} class="update-card-date">
+                  {formatThaiDate(entry.date)}
+                </time>
+              </div>
+
+              <h2 class="update-card-title">{entry.title}</h2>
+              <p class="update-card-summary">{entry.summary}</p>
+
+              {entry.details.length > 0 && (
+                <ul class="update-details">
+                  {entry.details.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+
+              {entry.relatedGameSlug && (
+                <div class="update-card-footer">
+                  <a href={`/games/${entry.relatedGameSlug}/`} class="btn btn-secondary">
+                    เปิดหน้าข้อมูลเกม: {entry.relatedGameTitle} →
+                  </a>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="panel empty-updates" id="updates-empty" hidden>
+        <p class="text-muted">ยังไม่มีบันทึกอัปเดตในหมวดหมู่นี้</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.cat-btn'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.update-card'));
+    const emptyBox = document.getElementById('updates-empty');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.category ?? 'all';
+        buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const show = selected === 'all' || card.dataset.category === selected;
+          card.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        if (emptyBox) {
+          emptyBox.hidden = visibleCount > 0;
+        }
+      });
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .category-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .cat-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+
+  .cat-btn:hover {
+    border-color: var(--accent-lavender);
+    color: var(--text-main);
+  }
+
+  .cat-btn.is-active {
+    background: var(--accent-copper-soft);
+    border-color: var(--accent-copper-border);
+    color: var(--accent-copper-light);
+    font-weight: 500;
+  }
+
+  .updates-timeline {
+    display: grid;
+    gap: 1.35rem;
+    max-width: 860px;
+  }
+
+  .update-card {
+    padding: 1.5rem 1.65rem;
+    border-left: 3px solid var(--accent-copper);
+  }
+
+  .update-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .update-card-date {
+    font-size: 0.84rem;
+    color: var(--text-subtle);
+  }
+
+  .update-card-title {
+    font-size: 1.3rem;
+    margin: 0 0 0.6rem;
+  }
+
+  .update-card-summary {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .update-details {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+
+  .update-card-footer {
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .empty-updates {
+    padding: 2.25rem;
+    text-align: center;
+    max-width: 860px;
+  }
+</style>

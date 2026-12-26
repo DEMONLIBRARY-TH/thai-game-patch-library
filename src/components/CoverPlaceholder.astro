@@ -1,0 +1,196 @@
+---
+interface Props {
+  title: string;
+  originalTitle?: string;
+  platform: string;
+  coverImage?: string | null;
+  aspect?: 'card' | 'detail';
+}
+
+const {
+  title,
+  originalTitle,
+  platform,
+  coverImage = null,
+  aspect = 'card',
+} = Astro.props;
+---
+
+<div class={`cover-frame cover-${aspect}`}>
+  {coverImage ? (
+    <div class="cover-art-stage">
+      <img
+        src={coverImage}
+        alt=""
+        aria-hidden="true"
+        class="cover-backdrop"
+        loading="lazy"
+        decoding="async"
+      />
+      <img
+        src={coverImage}
+        alt={`ภาพปกเกม ${title}`}
+        class="cover-image"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  ) : (
+    <div class="cover-placeholder" role="img" aria-label={`ภาพสัญลักษณ์แทนปกเกม ${title}`}>
+      <svg class="cover-ornament" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="gothicGlow" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#B9A5D4" stop-opacity="0.16" />
+            <stop offset="55%" stop-color="#A66B43" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="#17151B" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#gothicGlow)" />
+        <path
+          d="M160 16C116 42 88 84 88 142V188H232V142C232 84 204 42 160 16Z"
+          stroke="#A66B43"
+          stroke-opacity="0.38"
+          stroke-width="1.25"
+        />
+        <path
+          d="M160 28C124 50 100 86 100 138V178H220V138C220 86 196 50 160 28Z"
+          stroke="#B9A5D4"
+          stroke-opacity="0.22"
+          stroke-width="1"
+          stroke-dasharray="3 4"
+        />
+        <path d="M16 32V16H32" stroke="#A66B43" stroke-opacity="0.5" stroke-width="1.2" />
+        <path d="M304 32V16H288" stroke="#A66B43" stroke-opacity="0.5" stroke-width="1.2" />
+        <path d="M16 168V184H32" stroke="#A66B43" stroke-opacity="0.5" stroke-width="1.2" />
+        <path d="M304 168V184H288" stroke="#A66B43" stroke-opacity="0.5" stroke-width="1.2" />
+        <path d="M160 40L165 47L160 54L155 47L160 40Z" fill="#B9A5D4" fill-opacity="0.45" />
+      </svg>
+
+      <div class="cover-placeholder-content">
+        <span class="cover-platform-tag">{platform}</span>
+        <span class="cover-title-text">{title}</span>
+        {originalTitle && <span class="cover-orig-text">{originalTitle}</span>}
+        <span class="cover-note-tag">รอภาพปกอย่างเป็นทางการ</span>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .cover-frame {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(155deg, #1E1629 0%, #120E18 100%);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .cover-card {
+    aspect-ratio: 16 / 10;
+  }
+
+  .cover-detail {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--accent-copper-border);
+  }
+
+  .cover-art-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    overflow: hidden;
+  }
+
+  .cover-backdrop {
+    position: absolute;
+    inset: -12%;
+    width: 124%;
+    height: 124%;
+    object-fit: cover;
+    filter: blur(18px) brightness(0.42) saturate(1.15);
+    transform: scale(1.06);
+    pointer-events: none;
+  }
+
+  .cover-image {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+  }
+
+  .cover-placeholder {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .cover-ornament {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .cover-placeholder-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.42rem;
+    max-width: 90%;
+  }
+
+  .cover-platform-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-lavender);
+    padding: 0.18rem 0.6rem;
+    border: 1px solid rgba(185, 165, 212, 0.28);
+    border-radius: 999px;
+    background: rgba(18, 14, 24, 0.75);
+  }
+
+  .cover-title-text {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.8vw, 1.3rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-main);
+    line-height: 1.25;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  }
+
+  .cover-orig-text {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .cover-note-tag {
+    margin-top: 0.25rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: var(--accent-copper-light);
+    opacity: 0.85;
+  }
+</style>
