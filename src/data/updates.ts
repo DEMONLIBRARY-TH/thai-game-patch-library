@@ -2,6 +2,21 @@ import type { UpdateEntry } from './types';
 
 export const UPDATES: UpdateEntry[] = [
   {
+    id: 'upd-2026-12-28-rrbl-v1-11-hd',
+    date: '2026-12-28',
+    category: 'patch_update',
+    title: 'อัปเดตแพตช์ภาษาไทย v1.11 + เปิดให้ดาวน์โหลด HD Remaster Pack สำหรับ Real Robot Battle Line',
+    summary:
+      'อัปเดตแพตช์ภาษาไทยบนระบบแพตช์ออนไลน์เป็นเวอร์ชัน 1.11 พร้อมเปิดให้ดาวน์โหลดชุดเสริม HD Remaster Pack (.zip, 94.2 MB) สำหรับ DuckStation แยกเพิ่มเติม',
+    details: [
+      'แพตช์ภาษาไทย v1.11 พร้อมใช้งานบนระบบแพตช์ออนไลน์ทันที (ใช้ไฟล์ BIN ต้นฉบับภาษาญี่ปุ่นชุดเดิม)',
+      'เพิ่มส่วนดาวน์โหลดแยกสำหรับ RRBL_HD_Remaster_Pack.zip (ภาพ HD 4x 443 ไฟล์ + ตั้งค่าโหลดไว 8 เท่าสำหรับ DuckStation)',
+      'อัปเดตภาพตัวอย่างในเกมชุดใหม่ครบทั้ง 4 ภาพ',
+    ],
+    relatedGameSlug: 'real-robot-battle-line',
+    relatedGameTitle: 'Real Robot Battle Line',
+  },
+  {
     id: 'upd-2026-12-26-rrbl-v1-1',
     date: '2026-12-26',
     category: 'patch_update',

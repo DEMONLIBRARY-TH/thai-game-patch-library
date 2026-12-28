@@ -94,6 +94,19 @@ export interface WebPatcherConfig {
   cueNote?: string;
 }
 
+export interface HdRemasterPackConfig {
+  title: string;
+  version: string;
+  filename: string;
+  downloadUrl: string;
+  fileSize: string;
+  releaseDate: string;
+  summary: string;
+  highlights: string[];
+  installSteps: string[];
+  compatibilityNote?: string;
+}
+
 export interface GameEntry {
   id: string;
   slug: string;
@@ -115,6 +128,8 @@ export interface GameEntry {
   patchFiles: PatchFile[];
   /** การตั้งค่าระบบแพตช์ในเบราว์เซอร์ (ถ้ามี) */
   webPatcher?: WebPatcherConfig;
+  /** แพ็กเสริม HD Remaster แยกดาวน์โหลดเป็น .zip (ถ้ามี) */
+  hdRemasterPack?: HdRemasterPackConfig;
   originalRomRequirements: OriginalRomRequirements;
   checksums: RomChecksums;
   installationGuide: string[];
