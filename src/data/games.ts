@@ -168,6 +168,111 @@ export const GAMES: GameEntry[] = [
     releaseDate: '2026-12-26',
     lastUpdated: '2026-12-28',
   },
+  {
+    id: 'ps1-london-seirei-tanteidan',
+    slug: 'london-seirei-tanteidan',
+    title: 'London Seirei Tanteidan',
+    originalTitle: '倫敦精霊探偵団 (London Seirei Tanteidan)',
+    platform: 'PlayStation 1',
+    originalLanguage: 'ภาษาญี่ปุ่น (Japanese)',
+    targetLanguage: 'ภาษาไทย (Thai)',
+    translationType: 'แฟนแปล (Fan Translation)',
+    version: '0.9 (EP 1)',
+    status: 'playable_pending_patch',
+    featured: false,
+    description:
+      'โปรเจกต์แฟนแปลภาษาไทยสำหรับเกม London Seirei Tanteidan (หน่วยนักสืบวิญญาณลอนดอน) บนเครื่อง PlayStation 1 เกมแนว RPG สืบสวนคดีลึกลับในกรุงลอนดอนยุคสตีมพังก์ ปัจจุบันแปลภาษาไทยสมบูรณ์ในส่วนเนื้อหา EP 1 สามารถเล่นจบ EP 1 ได้แล้ว (สถานะ: เล่นได้แล้ว / รอเจอบัค) และรองรับการแพตช์ภาษาไทย v0.9 ออนไลน์ผ่านเบราว์เซอร์ได้ทันทีจากหน้านี้',
+    translationScope: [
+      'แปลภาษาไทยสมบูรณ์ เล่นจบ EP 1 ได้แล้ว',
+      'บทสนทนาเนื้อเรื่องหลักและเหตุการณ์ใน EP 1',
+      'เมนู ระบบคำสั่ง และหน้าจอสถานะเบื้องต้น',
+      'ระบบรองรับการแสดงผลฟอนต์ภาษาไทยภายในเกม',
+    ],
+    credits: [
+      {
+        role: 'เจ้าของโปรเจกต์และผู้แปลภาษาไทย',
+        name: 'ห้องสมุดปีศาจ (Demon Library)',
+      },
+      {
+        role: 'การตรวจสอบและจัดทำแพตช์',
+        name: 'ห้องสมุดปีศาจ (v0.9 BPS Verified)',
+      },
+    ],
+    coverImage: '/images/games/london-seirei-tanteidan/cover.jpg',
+    screenshots: [
+      {
+        src: '/images/games/london-seirei-tanteidan/screen-01.png',
+        caption: 'ตัวอย่างภาษาไทยในเกม #1',
+      },
+      {
+        src: '/images/games/london-seirei-tanteidan/screen-02.png',
+        caption: 'ตัวอย่างภาษาไทยในเกม #2',
+      },
+      {
+        src: '/images/games/london-seirei-tanteidan/screen-03.png',
+        caption: 'ตัวอย่างภาษาไทยในเกม #3',
+      },
+    ],
+    patchFiles: [],
+    webPatcher: {
+      enabled: true,
+      format: 'BPS',
+      patchVersion: '0.9',
+      patchAssetUrl:
+        'https://raw.githubusercontent.com/DEMONLIBRARY-TH/thai-game-patch-library/main/patch-assets/london-seirei-tanteidan/thai-v0.9.bps',
+      patchFileSizeBytes: 4789413,
+      patchCrc32: 'C5ADD215',
+      expectedSourceSizeBytes: 273721056,
+      expectedSourceCrc32: 'A86DEFE7',
+      expectedTargetSizeBytes: 273721056,
+      expectedTargetCrc32: '17B360EF',
+      outputBinFilename: 'London Seirei Tanteidan (Thai v0.9).bin',
+      outputCueFilename: 'London Seirei Tanteidan (Thai v0.9).cue',
+      sourceFileLabel: 'ไฟล์ BIN ต้นฉบับภาษาญี่ปุ่น (Track 1, ขนาด 273,721,056 ไบต์)',
+      cueTrackMode: 'MODE2/2352',
+      cueNote:
+        'ไฟล์ .cue ที่สร้างขึ้นกำหนดโครงสร้าง Track 01 (MODE2/2352, 116,378 sectors) ให้ตรงกับไฟล์ .bin ภาษาไทยที่ดาวน์โหลด หากแผ่นเกมต้นฉบับของคุณมีแทร็กเสียง CDDA (Track 02 เป็นต้นไป) แยกไฟล์อยู่ ให้ใช้ไฟล์ .cue เดิมของคุณโดยเปลี่ยนเฉพาะชื่อไฟล์ในบรรทัด Track 01 ให้ตรงกับชื่อไฟล์ภาษาไทยที่ดาวน์โหลด',
+    },
+    originalRomRequirements: {
+      region: 'Japan (NTSC-J)',
+      serialNumber: null,
+      revision: null,
+      fileFormat: 'PlayStation 1 BIN (Track 1, MODE2/2352, ขนาด 273,721,056 ไบต์)',
+      notes:
+        'ต้องเป็นไฟล์ Track 1 ต้นฉบับภาษาญี่ปุ่นที่มีขนาด 273,721,056 ไบต์ และค่า CRC32 ตรงกับ A86DEFE7 ตามที่ยืนยันจากไฟล์แพตช์ v0.9',
+    },
+    checksums: {
+      verified: true,
+      crc32: 'A86DEFE7',
+      md5: null,
+      sha1: null,
+      sha256: null,
+      note: 'ยืนยันค่า Source CRC32 (A86DEFE7), Target CRC32 (17B360EF) และ Patch CRC32 (C5ADD215) จากไฟล์ thai-v0.9.bps จริงแล้ว (MD5 / SHA-1 / SHA-256 ยังไม่ระบุ)',
+    },
+    installationGuide: [
+      'เตรียมไฟล์อิมเมจ BIN ต้นฉบับภาษาญี่ปุ่น (Track 1, ขนาด 273,721,056 ไบต์) ของเกม London Seirei Tanteidan ที่คุณครอบครองอย่างถูกกฎหมาย',
+      'ใช้เครื่องมือ "แพตช์ภาษาไทยออนไลน์" ในหน้านี้ เลือกไฟล์ BIN ต้นฉบับจากเครื่องของคุณ (ไฟล์จะถูกประมวลผลในเบราว์เซอร์เท่านั้น ไม่มีการอัปโหลด)',
+      'กดปุ่ม "ตรวจสอบและแพตช์ภาษาไทย" รอระบบตรวจสอบ CRC32 และประมวลผลแพตช์ v0.9 จนเสร็จสมบูรณ์',
+      'ดาวน์โหลดไฟล์ .bin ภาษาไทย และไฟล์ .cue คู่กัน แล้วนำไปวางไว้ในโฟลเดอร์เดียวกัน',
+      'เปิดโปรแกรม DuckStation (หรืออีมูเลเตอร์ PS1 ที่รองรับ) แล้วเลือกเปิดไฟล์ .cue เพื่อเริ่มเล่น',
+    ],
+    knownIssues: [
+      'เวอร์ชัน 0.9 แปลภาษาไทยสมบูรณ์และเล่นจบได้ถึงช่วง EP 1 — อยู่ระหว่างรอรายงานบัคและพัฒนาเนื้อหาตอนถัดไป',
+      'หากพบคำผิด สระลอย หรือบัคในเกม สามารถแจ้งผ่านกล่อง "แจ้งบัค / ปัญหาการแปล" ด้านล่างได้ทันที',
+    ],
+    changelog: [
+      {
+        version: 'v0.9 (EP 1)',
+        date: '2027-01-02',
+        changes: [
+          'เปิดให้แพตช์ภาษาไทยเวอร์ชัน 0.9 (แปลไทยสมบูรณ์ เล่นจบ EP 1) ผ่านระบบแพตช์ออนไลน์ในเบราว์เซอร์',
+          'ยืนยันค่า Source CRC32 (A86DEFE7), Target CRC32 (17B360EF) และ Patch CRC32 (C5ADD215) แล้ว',
+        ],
+      },
+    ],
+    releaseDate: '2027-01-02',
+    lastUpdated: '2027-01-02',
+  },
 ];
 
 export function getGameBySlug(slug: string): GameEntry | undefined {

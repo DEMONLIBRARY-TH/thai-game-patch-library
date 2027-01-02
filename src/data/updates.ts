@@ -2,6 +2,21 @@ import type { UpdateEntry } from './types';
 
 export const UPDATES: UpdateEntry[] = [
   {
+    id: 'upd-2027-01-02-london-seirei-v0-9',
+    date: '2027-01-02',
+    category: 'new_translation',
+    title: 'เพิ่มเกมใหม่เข้าสู่คลัง: London Seirei Tanteidan (PlayStation 1) — แปลไทยสมบูรณ์ เล่นจบ EP 1',
+    summary:
+      'เปิดหน้าข้อมูลและระบบแพตช์ภาษาไทยออนไลน์สำหรับเกม London Seirei Tanteidan เวอร์ชัน 0.9 แปลภาษาไทยสมบูรณ์และเล่นจบ EP 1 ได้แล้ว (สถานะ: เล่นได้แล้ว / รอเจอบัค)',
+    details: [
+      'แปลไทยสมบูรณ์ในส่วน EP 1 สามารถเล่นจบ EP 1 ได้แล้ว',
+      'รองรับการแพตช์ไฟล์ BIN ภาษาญี่ปุ่น (ขนาด 273,721,056 ไบต์) ออนไลน์ผ่านเบราว์เซอร์ได้ทันที',
+      'เพิ่มภาพปกและภาพตัวอย่างภาษาไทยในเกม 3 ภาพ พร้อมกล่องแจ้งบัคส่วนตัวสำหรับผู้เล่น',
+    ],
+    relatedGameSlug: 'london-seirei-tanteidan',
+    relatedGameTitle: 'London Seirei Tanteidan',
+  },
+  {
     id: 'upd-2026-12-28-rrbl-v1-11-hd',
     date: '2026-12-28',
     category: 'patch_update',
